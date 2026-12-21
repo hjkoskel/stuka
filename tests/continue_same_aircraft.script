@@ -1,0 +1,10 @@
+# After a crash, Esc in the aircraft dialog keeps the type that was lost.
+#args --mission 5-01 --air 3600 60
+#ticks 200
+#expect alive=1 result=0 bonus=-150 plane=ju87d5 dialog=0
+0 PUSH
+40
+150 FIRE
+151
+170 MENU
+171

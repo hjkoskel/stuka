@@ -1,0 +1,60 @@
+# Mission 3-01: the factory district at Stalingrad, October 1942.
+
+[mission]
+title     = The Tractor Factory
+date      = 5 October 1942, morning
+season    = autumn
+plane     = ju87b2
+briefing  = briefings/3-01.txt
+
+[terrain]
+width     = 7600
+seed      = 1052
+profile   = 0:900 720:900 1100:890 1600:880 2200:892 2600:898 6200:898
+profile   = 6500:904 7000:906 7600:906
+surface   = 0-100:grass/10 100-700:runway 700-2400:grass/6 2400-3000:field
+surface   = 3000-6400:road 6400-7600:water
+trenches  = 2700 2780 2860
+craters   = 2400-6200 40
+smoke     = 6
+clouds    = 10 160-520
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# what is left of the district
+obj = factory    3300  L  wreck
+obj = station    3700  L  wreck
+obj = chimney    3420  L
+obj = chimney    5980  L
+# the workshop halls still producing and repairing tanks
+obj = factory    4400  L  target tag=halls
+obj = chimney    4460  L
+obj = factory    4900  L  target tag=halls
+obj = chimney    5000  L
+obj = factory    5450  L  target tag=halls
+obj = depot      5800  L  target tag=stores
+obj = fueltank   6100  L  target tag=stores
+obj = t34        5200  L  target route=4200-5600 patrol
+# the factory is a fortress
+obj = k52        4200  L
+obj = k61        4650  L
+obj = dshk       5150  L
+obj = k52        5650  L
+obj = k61        6000  L
+obj = dshk       6250  L
+obj = squad      4600  n=6 spacing=8
+obj = squad      5300  n=6 spacing=8
+
+[objectives]
+destroy   = tag=halls count=all text=Destroy the three workshop halls
+land      = text=Land at home base
+
+[events]
+event = time 3 : message THE HALLS ARE AMONG THE CHIMNEYS - WATCH THE SMOKE
+event = destroyed tag=halls count=1 : message ONE HALL IS BURNING - TWO TO GO
+event = time 60 : message YAKS OVER THE CITY
+event = time 60 : fighters yak1 2 right 340
+event = time 200 : fighters yak1 2 right 380

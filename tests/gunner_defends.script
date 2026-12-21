@@ -1,0 +1,7 @@
+# Straight and level with a Yak-1 closing from behind: it comes in from
+# below, the rear gunner gets it in his cone and shoots it down before it
+# does much harm.
+#args --no-defences --air 1000 300 --wave yak1,1,left,260
+#ticks 1200
+#expect alive=1 score=100 shot_down=1 fighters=0
+0

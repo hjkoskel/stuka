@@ -1,0 +1,8 @@
+# The demo flights of the attract mode, played in turn when the title
+# screen is left alone. One per line:
+#   <script> <ticks> <options for stuka_headless>
+# tools/mkreplays.sh (make replays) records them into data/demos/demoN.rep.
+tests/airfield_dive.script   1000 --mission 1-01 --air 4420 420
+tests/strafe_convoy.script    600 --air 2700 110
+tests/g1_tank.script          900 --plane ju87g1 --air 4100 300
+tests/gunner_defends.script   900 --no-defences --air 1000 300 --wave yak1,1,left,260

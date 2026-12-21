@@ -1,0 +1,6 @@
+# Left alone on the title screen for 25 seconds, the game plays the first
+# demo flight (the airfield raid of mission 1-01).
+#args --title --no-save
+#ticks 800
+#expect state=3 mission=1-01
+0

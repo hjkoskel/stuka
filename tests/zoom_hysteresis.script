@@ -1,0 +1,8 @@
+# Hysteresis: zoomed out at 160 px above the ground, a gentle descent to
+# 105 px keeps the view zoomed out (it zooms out above 140 px and back in
+# only below 100 px).
+#args --mission 5-01 --air 3000 160 --no-defences
+#ticks 120
+#expect zoom=2 frame=320x200 alive=1
+0 PUSH
+3

@@ -1,0 +1,27 @@
+# Crash into the ground over the Tali road, then continue the mission in
+# a new aircraft: the aircraft dialog opens on the lost type (the D-5);
+# choose an Fw 190 F-8 instead. It stands on the home runway, and the
+# lost aircraft costs 150.
+#args --mission 5-01 --air 3600 60
+#ticks 230
+#expect alive=1 result=0 bonus=-150 x=150 plane=fw190f8 dialog=0 air=110
+0 PUSH
+40
+150 FIRE
+151
+160 DOWN
+161
+164 DOWN
+165
+168 DOWN
+169
+172 DOWN
+173
+176 DOWN
+177
+180 DOWN
+181
+184 DOWN
+185
+188 CONFIRM
+189

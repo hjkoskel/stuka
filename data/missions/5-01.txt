@@ -1,0 +1,82 @@
+# Mission 5-01: Gefechtsverband Kuhlmey at Tali, Karelian Isthmus, 28 June 1944.
+#
+# History: the Soviet offensive on the Karelian Isthmus began on 9 June
+# 1944 and took Viipuri on 20 June. From 25 June the 21st Army attacked
+# north-east of the city at Tali, towards Portinhoikka and Ihantala.
+# Kuhlmey's I./SG 3 flew its Ju 87D-5s from Immola from 17 June; 28 June
+# was one of the heaviest days of the battle. Finnish accounts say the
+# Germans went above all for the fuel trucks behind the armour.
+
+[mission]
+title     = Fuel Trucks at Tali
+date      = 28 June 1944, afternoon
+season    = summer
+plane     = ju87d5
+briefing  = briefings/5-01.txt
+
+[terrain]
+width     = 7800
+seed      = 2806
+profile   = 0:900 720:900 1000:888 1400:876 1700:884 1900:892 2300:896 2600:892
+profile   = 3200:884 3800:890 4400:880 5000:888 5560:900 5600:912 6000:912
+profile   = 6040:900 6600:884 7200:876 7800:886
+surface   = 0-100:grass/30 100-700:runway 700-1700:grass/60 1700-1900:field
+surface   = 1900-2600:grass/6 2600-5580:road 5580-6020:water 6020-7800:grass/60
+# the Finnish line in front of Portinhoikka, no man's land torn up by
+# three days of fighting, and Tali burning behind the Soviet lines
+trenches  = 1730 1790 1850
+craters   = 1950-2800 24
+craters   = 3000-3600 8
+smoke     = 6
+clouds    = 14 160-520
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# Finnish positions: do not bomb them
+obj = bunker     1760  R  german tag=ours
+obj = bunker     1840  R  german tag=ours
+# wrecks of the last three days
+obj = t34        2250  L  wreck
+obj = t34        2700  R  wreck
+obj = truck      3100  L  wreck
+# the armour driving on the Finnish line
+obj = t34        3700  L  target tag=armour route=1700-3700
+obj = t34        3760  L  target tag=armour route=1700-3760
+obj = kv1        3830  L  target tag=armour route=1700-3830
+obj = su122      3900  L  target tag=armour route=1700-3900
+obj = t34        3960  L  target tag=armour route=1700-3960
+# the fuel trucks following them up the Tali road
+obj = bowser     4600  L  target tag=fuel route=2900-4600
+obj = bowser     4640  L  target tag=fuel route=2940-4640
+obj = truck      4680  L  target route=2980-4680
+obj = bowser     5100  L  target tag=fuel route=3020-5100
+obj = truck      5140  L  target route=3060-5140
+obj = bowser     5180  L  target tag=fuel route=3100-5180
+# flak along the road
+obj = dshk       3300  L
+obj = k61        3600  L
+obj = dshk       4300  L
+obj = k52        4800  L
+obj = k61        5300  L
+obj = dshk       5450  L
+obj = squad      3450  n=6 spacing=8
+obj = squad      4400  n=5 spacing=9
+
+[objectives]
+destroy   = tag=fuel count=all text=Burn all four fuel trucks
+stop      = tag=armour x=1900 text=Stop the tanks before the Finnish line
+protect   = tag=ours text=Do not hit the Finnish positions
+land      = text=Land at Immola
+
+[events]
+event = time 4 : message FUEL TRUCKS ON THE TALI ROAD - BURN THEM
+event = destroyed tag=fuel count=2 : message TWO FUEL TRUCKS BURNING
+event = destroyed tag=fuel count=4 : message NO FUEL FOR THE TANKS TONIGHT
+event = enter 3200-4000 : message TANKS BELOW - THE FUEL TRUCKS ARE FURTHER UP THE ROAD
+event = time 70 : message LA-5 FIGHTERS OVER TALI
+event = time 70 : fighters la5 2 right 350
+event = time 170 : message MORE SOVIET FIGHTERS
+event = time 170 : fighters yak1 2 right 320

@@ -1,0 +1,8 @@
+# At full resolution the view never zooms: it is as big as the window.
+#args --mission 5-01 --air 3000 830 --no-defences --fullres --window 1280x720
+#ticks 120
+#expect zoom=1 frame=1280x720
+0 PULL
+10
+200 PUSH
+206

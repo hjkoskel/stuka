@@ -1,0 +1,57 @@
+# Mission 2-02: the rail junction at Klin in the Soviet winter
+# counter-offensive, December 1941.
+
+[mission]
+title     = Rail Junction at Klin
+date      = 7 December 1941, midday
+season    = winter
+plane     = ju87b2
+briefing  = briefings/2-02.txt
+
+[terrain]
+width     = 8000
+seed      = 712
+profile   = 0:900 720:900 1100:888 1700:874 2300:892 2700:900 3000:904 7000:904
+profile   = 7400:890 8000:880
+surface   = 0-100:grass/24 100-700:runway 700-2600:grass/45 2600-3400:road
+surface   = 3400-7200:rail 7200-8000:grass/40
+clouds    = 30 120-520
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# the junction: a station, a water tower and supply depots
+obj = depot      4600  L  target tag=depots
+obj = station    4900  L  target tag=station
+obj = watertower 5050  L  target
+obj = depot      5350  L  target tag=depots
+obj = depot      5450  L  target tag=depots
+# two trains bringing up the counter-attack
+obj = loco       4700  R  target tag=loco cartag=cars route=4700-7100 cars=boxcar,boxcar,ammocar,boxcar
+obj = loco       6600  L  target tag=loco cartag=cars route=3600-6600 cars=tankcar,ammocar,boxcar
+# lorries on the road
+obj = truck      3000  R  route=2700-3350 patrol
+obj = truck      3200  L  route=2700-3350 patrol
+# heavy flak around the junction
+obj = k52        4400  L
+obj = k61        4800  L
+obj = dshk       5200  L
+obj = k52        5650  L
+obj = k61        6000  L
+obj = dshk       6300  L
+obj = squad      4950  n=6 spacing=8
+obj = squad      5600  n=4 spacing=8
+
+[objectives]
+destroy   = tag=loco count=all text=Destroy both locomotives
+destroy   = tag=depots count=2 text=Destroy two supply depots
+land      = text=Land at home base
+
+[events]
+event = time 3 : message TWO TRAINS ARE MOVING AT THE JUNCTION
+event = alarm : message HEAVY FLAK OVER THE JUNCTION
+event = destroyed tag=loco count=2 : message BOTH TRAINS ARE STOPPED
+event = time 140 : message FIGHTERS FROM THE EAST
+event = time 140 : fighters yak1 2 right 320

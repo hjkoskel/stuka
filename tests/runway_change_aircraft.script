@@ -1,0 +1,15 @@
+# Standing on the home runway before take-off, Enter opens the aircraft
+# dialog: three times down from the Ju 87B-2 is the Bf 109 E-7.
+#args --no-defences
+#ticks 60
+#expect alive=1 plane=bf109e7 dialog=0 x=160 air=55
+5 CONFIRM
+6
+10 DOWN
+11
+14 DOWN
+15
+18 DOWN
+19
+24 CONFIRM
+25

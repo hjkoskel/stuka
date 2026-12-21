@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Stuka web page: emcc fills in <script async type="text/javascript" src="index.js"></script> (tools/release.sh) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stuka</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101010; color: #c8c0a0;
+               font: 14px monospace; overflow: hidden; }
+  #canvas { display: block; width: 100vw; height: 100vh; outline: none;
+            image-rendering: pixelated; image-rendering: crisp-edges; }
+  #status { position: fixed; inset: 0; display: flex; align-items: center;
+            justify-content: center; pointer-events: none; }
+  #status.hidden { display: none; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+<div id="status">LOADING...</div>
+<script>
+  var statusEl = document.getElementById("status");
+  var canvas = document.getElementById("canvas");
+  // The game's keys must not reach the browser: F1 (help), F10 (Firefox's
+  // menu bar), F2-F4, the arrows and space (scrolling), and the game's
+  // letter keys while Ctrl (the bomb key) or Alt is held (Ctrl+P prints,
+  // Ctrl+B opens the bookmarks...). The capture phase runs before
+  // anything else on the page. F5 (reload), F11 (the browser's own
+  // fullscreen) and F12 (developer tools) are left to the browser; plain
+  // letters are left alone too, or the typed name of a high score would
+  // never arrive. Ctrl+W, Ctrl+T and Ctrl+N cannot be stopped by a page,
+  // and the game does not use W, T or N.
+  var gameKeys = ["F1", "F2", "F3", "F4", "F6", "F7", "F8", "F9", "F10",
+                  "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "Tab"];
+  window.addEventListener("keydown", function (e) {
+    if (gameKeys.indexOf(e.key) >= 0 || e.ctrlKey || e.altKey) e.preventDefault();
+  }, true);
+  window.addEventListener("keyup", function (e) {
+    if (e.key === "F10" || e.key === "Alt") e.preventDefault();   // Firefox opens the menu bar on release
+  }, true);
+  window.addEventListener("help", function (e) { e.preventDefault(); }, true);   // old browsers' F1
+  canvas.addEventListener("click", function () { canvas.focus(); });
+  // raylib sizes the canvas to the window itself (FLAG_WINDOW_RESIZABLE)
+  var Module = {
+    canvas: canvas,
+    // command line options may be given in the address: ?args=--mission%20range
+    arguments: ["--window", window.innerWidth + "x" + window.innerHeight].concat(
+      (new URLSearchParams(window.location.search).get("args") || "").split(" ").filter(Boolean)),
+    print: function (t) { console.log(t); },
+    printErr: function (t) { console.warn(t); },
+    setStatus: function (t) {
+      if (t) { statusEl.textContent = t.replace(/\(.*\)/, "").toUpperCase(); statusEl.className = ""; }
+      else statusEl.className = "hidden";
+    },
+    onRuntimeInitialized: function () { canvas.focus(); }
+  };
+  window.onerror = function () { statusEl.textContent = "STUKA STOPPED - SEE THE BROWSER CONSOLE"; statusEl.className = ""; };
+</script>
+<script async type="text/javascript" src="index.js"></script>
+</body>
+</html>

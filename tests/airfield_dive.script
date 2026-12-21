@@ -1,0 +1,11 @@
+# Mission 1-01: an 80 degree dive from 2500 m onto the row of parked
+# I-16s. The 500 kg bomb destroys two of them, with the dive bonus.
+#args --no-defences --mission 1-01 --air 4420 420
+#ticks 400
+#expect score=180 alive=1 eng=60
+0 BRAKES THR_DOWN PUSH
+3 THR_DOWN PUSH
+22 THR_DOWN
+38
+70 BOMB
+72

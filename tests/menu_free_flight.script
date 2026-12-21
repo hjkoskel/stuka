@@ -1,0 +1,25 @@
+# Free flight: the target range is first in the list; locked campaign
+# missions further down (1-01 here) cannot be chosen.
+#args --title --no-save
+#ticks 140
+#expect state=3 mission=range
+5 DOWN
+6
+10 CONFIRM
+11
+20 DOWN
+21
+24 DOWN
+25
+30 CONFIRM
+31
+40 UP
+41
+44 UP
+45
+55 CONFIRM
+56
+75 CONFIRM
+76
+95 CONFIRM
+96

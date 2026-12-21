@@ -1,0 +1,6 @@
+# Nobody stops the armoured column: it reaches the river and the
+# mission fails, although the aircraft is safe on its airfield.
+#args --no-defences
+#ticks 6000
+#expect alive=1 result=2
+0

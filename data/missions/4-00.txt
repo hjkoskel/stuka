@@ -1,0 +1,96 @@
+# Mission 4-00: close support for the Panzers at Cherkasskoye, 5 July 1943.
+#
+# History: on 5 July 1943, the first day of Operation Citadel, the
+# Grossdeutschland division and the 3rd and 11th Panzer Divisions of the
+# XLVIII Panzer Corps attacked the Soviet 67th Guards Rifle Division at
+# Cherkasskoye, on the southern face of the Kursk salient. The Soviet
+# line was a "Pakfront": groups of dug-in anti-tank guns that held their
+# fire until the tanks were close, with tanks dug in behind them. VIII
+# Fliegerkorps flew its Stukas in waves over the attack, and the Bf 109 Gs
+# of JG 52 covered them against the Soviet fighters. Cherkasskoye fell in
+# the evening, at a heavy cost in tanks.
+#
+# Kept simple: one battle group (Panzer IVs and a StuG III), one Pakfront.
+# The guns here are ZiS-3 divisional guns; the real front also had 45 mm
+# guns and many mines.
+
+[mission]
+title     = The Pakfront at Cherkasskoye
+date      = 5 July 1943, morning
+season    = steppe
+plane     = ju87d5
+escort    = bf109g6 2
+briefing  = briefings/4-00.txt
+
+[terrain]
+width     = 7000
+seed      = 507
+profile   = 0:900 720:900 1000:894 1500:886 2000:890 2400:896 2800:892 3200:884
+profile   = 3600:880 4000:884 4600:890 5200:886 6000:878 7000:884
+surface   = 0-100:grass/10 100-700:runway 700-2300:grass/6
+surface   = 2300-2900:grass/4 2900-3300:wheat 3300-4400:field 4400-5000:grass/2
+surface   = 5000-6000:wheat 6000-7000:grass/4
+# our start line, and the Soviet trenches round the village
+trenches  = 1500 1560 3420 3500 3880
+craters   = 2400-2900 8
+craters   = 3950-4400 4
+smoke     = 5
+clouds    = 7 220-520
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# our battle group, rolling east from the start line
+obj = pz4        1900  R  german tag=panzers route=1900-4300
+obj = pz4        1860  R  german tag=panzers route=1860-4260
+obj = stug3      1820  R  german tag=panzers route=1820-4220
+obj = pz4        1780  R  german tag=panzers route=1780-4180
+obj = pz4        1740  R  german tag=panzers route=1740-4140
+obj = truck      1600  R  german route=1600-2600
+# the Pakfront: anti-tank guns dug in, holding their fire
+obj = zis3       3300  L  target tag=pak
+obj = zis3       3380  L  target tag=pak
+obj = zis3       3450  L  target tag=pak
+obj = zis3       3560  L  target tag=pak
+obj = zis3       3640  L  target tag=pak
+obj = zis3       3720  L  target tag=pak
+obj = zis3       3820  L  target tag=pak
+obj = zis3       3900  L  target tag=pak
+# tanks dug in behind the guns, and a reserve coming up
+obj = t34        4150  L  target tag=armour
+obj = t34        4230  L  target tag=armour
+obj = kv1        4320  L  target tag=armour
+obj = t34        5600  L  target tag=armour route=4400-5600
+obj = t34        5680  L  target tag=armour route=4480-5680
+# the village's defences
+obj = squad      3500  n=6 spacing=8
+obj = squad      3850  n=5 spacing=9
+obj = dshk       3700  L
+obj = k61        4050  L
+obj = dshk       4400  L
+obj = k61        4700  L
+obj = truck      6100  L
+obj = bowser     6160  L
+# yesterday's fighting
+obj = t70        2700  L  wreck
+obj = t34        3050  L  wreck
+
+[objectives]
+destroy   = tag=pak text=Silence the anti-tank guns
+protect   = tag=panzers count=4 text=Keep four of our five tanks fighting
+land      = text=Land at home base
+
+[events]
+event = time 5 : message THE PANZERS ARE MOVING - CLEAR THE WAY FOR THEM
+event = enter 3000-4000 : message THE GUNS ARE DUG IN - WATCH FOR THEIR MUZZLE FLASHES
+event = destroyed tag=pak count=3 : message HALF THE PAKFRONT IS SILENT
+event = destroyed tag=pak : message THE PAKFRONT IS BROKEN - THE PANZERS ARE THROUGH
+event = time 50 : message LA-5 FIGHTERS INBOUND - THE ESCORT WILL TAKE THEM
+event = time 50 : fighters la5 3 right 380
+event = time 150 : fighters yak1 2 right 300
+# Il-2s against the Panzers: at Kursk they first dropped the new PTAB
+# anti-tank bomblets, from 5 July 1943 (here: one Il-2, two FAB-100 pairs)
+event = time 100 : message AN IL-2 IS GOING FOR OUR PANZERS - STOP IT
+event = time 100 : fighters il2 1 right 160

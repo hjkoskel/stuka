@@ -1,0 +1,32 @@
+# With every mission open (--all-missions), a fresh campaign can go
+# straight to chapter 4: seven steps down to 4-00, its first mission,
+# then its chapter introduction, the briefing, then the aircraft dialog:
+# it opens on the mission's own Ju 87D-5 (air=120 eng=75), so ENTER takes
+# off in it.
+#args --title --no-save --all-missions
+#ticks 160
+#expect state=3 mission=4-00 air=120 eng=75 plane=ju87d5
+5 CONFIRM
+6
+20 DOWN
+21
+24 DOWN
+25
+28 DOWN
+29
+32 DOWN
+33
+36 DOWN
+37
+40 DOWN
+41
+44 DOWN
+45
+60 CONFIRM
+61
+80 CONFIRM
+81
+100 CONFIRM
+101
+120 CONFIRM
+121

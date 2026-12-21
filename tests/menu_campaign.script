@@ -1,0 +1,16 @@
+# From the title into the campaign: a fresh campaign opens with the
+# training chapter's introduction, then the briefing, the aircraft
+# dialog, then take-off.
+#args --title --no-save
+#ticks 120
+#expect state=3 mission=0-01
+5 CONFIRM
+6
+20 CONFIRM
+21
+40 CONFIRM
+41
+60 CONFIRM
+61
+80 CONFIRM
+81

@@ -1,0 +1,63 @@
+# The target range: every kind of target and defence, close to home.
+# The scripted tests in tests/ fly here, so changing it changes them.
+
+[mission]
+title     = Target Range
+date      = Training
+season    = summer
+plane     = ju87b2
+briefing  = briefings/range.txt
+
+[terrain]
+width     = 7000
+seed      = 1941
+profile   = 0:900 760:900 1000:884 1400:866 1800:904 2200:892 2380:900
+profile   = 2540:902 2700:910 3800:910 4000:905 5600:905 6000:872 6400:846 7000:870
+surface   = 0-110:grass/30 110-730:runway 730-2400:grass/28 2400-2520:water
+surface   = 2520-2720:field 2720-3760:grass/4 3760-3960:road 3960-5600:rail 5600-7000:grass/45
+clouds    = 22 160-620
+
+[home]
+runway    = 110-730
+start     = 160 R
+
+[objects]
+# type     x     dir  flags
+obj = hangar    2800  L  target
+obj = barracks  2910  L  target
+obj = fueltank  2980  L  target
+obj = depot     3060  L  target
+obj = bunker    3200  L  target
+obj = hangar    3340  L  target
+obj = fueltank  3440  L  target
+obj = barracks  3580  L  target
+obj = depot     3680  L  target
+# an armoured column advancing on the airfield
+obj = t26       4300  L  target tag=armour route=2560-4600
+obj = t34       4334  L  target tag=armour route=2560-4600
+obj = t34       4368  L  target tag=armour route=2560-4600
+obj = kv1       4402  L  target tag=armour route=2560-4600
+# supply trucks driving up to the front and back
+obj = truck     2900  R  target route=2740-4700 patrol
+obj = bowser    2874  R  target route=2740-4700 patrol
+obj = truck     2848  R  target route=2740-4700 patrol
+# a supply train shuttling on the line
+obj = loco      4700  R  target route=4140-5560 patrol cars=boxcar,ammocar,tankcar,tankcar
+# defences
+obj = dshk      2858  L
+obj = k61       3018  L
+obj = k52       3130  L
+obj = dshk      3265  L
+obj = k61       3395  L
+obj = dshk      3510  L
+obj = k61       3735  L
+obj = k52       3880  L
+obj = squad     2600  n=6 spacing=7
+obj = squad     2950  n=4 spacing=8
+obj = squad     3290  n=5 spacing=7
+obj = squad     3620  n=4 spacing=8
+
+[objectives]
+destroy   = tag=target count=all text=Destroy every target on the range
+stop      = tag=armour x=2620 text=Stop the tanks before the river
+land      = text=Land at home base

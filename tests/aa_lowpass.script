@@ -1,0 +1,7 @@
+# A level pass low over the gun belt: the defences shoot the aircraft
+# down and the mission fails. With --no-defences the same flight is
+# still alive at tick 400.
+#args --air 2700 70
+#ticks 400
+#expect alive=0 result=2
+0

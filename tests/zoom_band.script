@@ -1,0 +1,6 @@
+# Hysteresis the other way: starting at 120 px above the ground, between
+# the two thresholds, the view stays at 1:1.
+#args --mission 5-01 --air 3000 120 --no-defences
+#ticks 30
+#expect zoom=1 frame=320x200
+0

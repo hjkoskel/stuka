@@ -1,0 +1,16 @@
+# Shot down over the gun belt, then V in the debriefing plays the sortie
+# again: once to its end, which returns to the debriefing, and once cut
+# short with ENTER, which finishes it unseen. Both times it ends in the
+# recorded state (replay=ok).
+#args --air 2700 70 --no-save
+#ticks 1150
+#expect state=4 alive=0 result=2 music=5 replay=ok
+0
+420 CONFIRM
+421
+440 REPLAY
+441
+1000 REPLAY
+1001
+1100 CONFIRM
+1101

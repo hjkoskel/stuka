@@ -1,0 +1,15 @@
+# Landing to rearm opens the aircraft dialog (the mission waits): it
+# opens on the aircraft flown (the range's Ju 87B-2); one step down and
+# ENTER puts a Ju 87G-1 on the same spot of the runway.
+#args --mission range --no-defences --air 105 14
+#ticks 300
+#expect alive=1 speed=0 x=231 plane=ju87g1 dialog=0
+0 THR_DOWN
+1 THR_DOWN PUSH
+3 THR_DOWN
+30 THR_DOWN PUSH
+240
+250 DOWN
+251
+260 CONFIRM
+261

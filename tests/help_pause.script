@@ -1,0 +1,13 @@
+# F1 help in flight freezes everything: 100 ticks with the help open
+# (and keys pressed meanwhile) end where an uninterrupted flight of
+# 150 ticks at full throttle does.
+#ticks 301
+#expect x=428 speed=2227 help=0
+0 THR_UP
+60 HELP THR_UP
+61 THR_UP
+80 PULL BOMB FIRE THR_UP
+81 THR_UP
+160 HELP THR_UP
+161 THR_UP
+251

@@ -1,0 +1,6 @@
+# Retro view: high above the ground (830 px, about 5 km) the aircraft
+# would sit at the top edge of the view, so the view zooms out 2:1.
+#args --mission 5-01 --air 3000 830 --no-defences
+#ticks 30
+#expect zoom=2 frame=320x200
+0

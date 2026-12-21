@@ -1,0 +1,89 @@
+# Mission 5-03: the Vuoksi crossing at Vuosalmi, 9 July 1944.
+#
+# History: on 9 July 1944 the Soviet 23rd Army crossed the River Vuoksi
+# at Vuosalmi under 8,000 rounds of artillery, a smoke screen and about
+# 150 aircraft, in hundreds of boats and rafts. That day 32 Stukas of
+# Gefechtsverband Kuhlmey attacked the Soviet artillery positions at
+# Äyräpää, and Finnish fighters shot down 22 Soviet aircraft over the
+# crossing. The Soviets won a bridgehead about 7 km wide and 2.5 km deep,
+# and the Finnish line held there until the armistice.
+
+[mission]
+title     = The Vuoksi Crossing
+date      = 9 July 1944, morning
+season    = summer
+plane     = ju87d5
+briefing  = briefings/5-03.txt
+
+[terrain]
+width     = 7600
+seed      = 907
+profile   = 0:900 720:900 1000:886 1600:874 2100:884 2400:896 2540:900 2560:912
+profile   = 2760:912 2780:900 3000:890 3400:872 4000:862 4600:868 5200:878
+profile   = 5800:884 6600:876 7600:884
+surface   = 0-100:grass/30 100-700:runway 700-2300:grass/60 2300-2560:field
+surface   = 2560-2770:water 2770-3100:grass/6 3100-4200:grass/40 4200-5300:field
+surface   = 5300-5500:road 5500-7600:grass/60
+# the Finnish 2nd Division on the north bank, the river, the Soviet
+# landing place on the south bank and the Äyräpää ridge behind it
+trenches  = 2330 2400 2470
+craters   = 2300-2560 18
+craters   = 2780-3300 20
+smoke     = 9
+clouds    = 6 200-560
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# Finnish positions on the north bank: do not bomb them
+obj = bunker     2380  R  german tag=ours
+obj = bunker     2460  R  german tag=ours
+# assault boats ferrying troops across the river
+obj = aboat      2600  L  target tag=boats route=2585-2745 patrol
+obj = aboat      2650  R  target tag=boats route=2585-2745 patrol
+obj = aboat      2700  L  target tag=boats route=2585-2745 patrol
+obj = aboat      2730  R  target tag=boats route=2585-2745 patrol
+obj = aboat      2620  R  target tag=boats route=2585-2745 patrol
+obj = aboat      2680  L  target tag=boats route=2585-2745 patrol
+# the artillery on the Äyräpää ridge that covers the crossing
+obj = howitzer   4300  L  target tag=guns
+obj = howitzer   4420  L  target tag=guns
+obj = howitzer   4560  L  target tag=guns
+obj = howitzer   4880  L  target tag=guns
+obj = howitzer   5000  L  target tag=guns
+obj = howitzer   5140  L  target tag=guns
+obj = depot      4720  L  target
+obj = truck      5380  L  target route=5320-6400 patrol
+obj = truck      5410  L  target route=5320-6400 patrol
+# the south bank and the ridge are thick with guns
+obj = dshk       2850  L
+obj = k61        3050  L
+obj = dshk       3600  L
+obj = k61        4100  L
+obj = k52        4650  L
+obj = dshk       5060  L
+obj = k52        5600  L
+obj = squad      2820  n=6 spacing=8
+obj = squad      3000  n=5 spacing=9
+obj = squad      4600  n=4 spacing=9
+
+[objectives]
+destroy   = tag=guns count=5 text=Silence five guns on the Ayrapaa ridge
+destroy   = tag=boats count=4 text=Sink four assault boats on the Vuoksi
+protect   = tag=ours text=Do not hit the Finnish positions
+land      = text=Land at Immola
+
+[events]
+event = time 3 : message THE SOVIETS ARE CROSSING THE VUOKSI
+event = enter 2500-2800 : message THE BOATS ARE FERRYING TROOPS - SINK THEM
+event = enter 4100-5300 : message ARTILLERY POSITIONS BELOW
+event = destroyed tag=guns count=3 : message THE BARRAGE ON THE NORTH BANK IS WEAKENING
+event = destroyed tag=guns count=5 : message THE GUNS ON THE RIDGE ARE SILENT
+event = destroyed tag=boats count=4 : message THE CROSSING HAS STALLED
+event = time 60 : message LA-5S OVER THE CROSSING
+event = time 60 : fighters la5 2 right 350
+event = time 150 : message MORE FIGHTERS - THE SOVIETS HAVE 200 AIRCRAFT UP TODAY
+event = time 150 : fighters yak1 2 right 330
+event = time 240 : fighters la5 2 right 350

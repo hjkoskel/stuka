@@ -1,0 +1,25 @@
+# The aircraft dialog after the briefing: ESC goes back to the briefing,
+# ENTER opens the dialog again on the mission's own aircraft (the range's
+# Ju 87B-2), and two steps down take off in the Ju 87D-5 instead
+# (air=120 eng=75).
+#args --title --no-save
+#ticks 140
+#expect state=3 mission=range air=120 eng=75
+5 DOWN
+6
+10 CONFIRM
+11
+20 CONFIRM
+21
+40 CONFIRM
+41
+55 MENU
+56
+70 CONFIRM
+71
+85 DOWN
+86
+90 DOWN
+91
+100 CONFIRM
+101

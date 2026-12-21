@@ -1,0 +1,14 @@
+# ESC in the aircraft dialog after landing keeps the aircraft, and does
+# not leave the mission (state=3).
+#args --mission range --no-defences --air 105 14
+#ticks 300
+#expect state=3 alive=1 x=231 plane=ju87b2 dialog=0
+0 THR_DOWN
+1 THR_DOWN PUSH
+3 THR_DOWN
+30 THR_DOWN PUSH
+240
+250 DOWN
+251
+260 MENU
+261

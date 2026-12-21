@@ -1,0 +1,13 @@
+# Dive past vertical and release: the bomb strikes the propeller.
+#expect score=0
+0 THR_UP
+100 PULL
+106
+700 PUSH
+716
+1752 BRAKES THR_DOWN PUSH
+1755 THR_DOWN PUSH
+1788 THR_DOWN
+1800
+1830 BOMB
+1832

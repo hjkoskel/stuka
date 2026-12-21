@@ -1,0 +1,9 @@
+# Cherkasskoye: take off, and the two Bf 109 G-6s of the escort join
+# once the Ju 87 is up. When the three La-5s come in, the escort takes
+# them on and shoots all three down; the Ju 87 is hit, but survives.
+#args --mission 4-00
+#ticks 2000
+#expect alive=1 fighters=0 escorts=2 escort_kills=3 mission=4-00
+0 THR_UP
+40 PULL
+62

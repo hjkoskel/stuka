@@ -1,0 +1,73 @@
+# Mission 4-01: Ju 87G-1 tank hunting at Kursk, July 1943.
+
+[mission]
+title     = Tank Hunt at Kursk
+date      = 8 July 1943, afternoon
+season    = steppe
+plane     = ju87g1
+briefing  = briefings/4-01.txt
+
+[terrain]
+width     = 7000
+seed      = 1943
+profile   = 0:900 720:900 1000:892 1500:884 1900:888 2100:894 2600:900 3200:892
+profile   = 3800:880 4400:888 5000:898 5600:896 6200:884 7000:876
+surface   = 0-100:grass/10 100-700:runway 700-1500:grass/6 1500-1800:wheat
+surface   = 1800-2000:field 2000-2700:wheat 2700-3600:grass/2 3600-4600:wheat
+surface   = 4600-5400:grass 5400-6200:wheat 6200-7000:grass/4
+# the battlefield: our trenches, the shell-torn ground in front of them,
+# and villages burning on the horizon
+trenches  = 1840 1910 1990 2060
+craters   = 2000-3400 26
+craters   = 3800-4600 8
+smoke     = 6
+clouds    = 8 200-500
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# our own positions: do not bomb them
+obj = bunker     1880  R  german tag=ours
+obj = bunker     1960  R  german tag=ours
+# yesterday's fighting
+obj = t34        2480  R  wreck
+obj = t34        2950  L  wreck
+obj = t26        3300  L  wreck
+obj = truck      3360  L  wreck
+# the first wave of Soviet armour
+obj = t34        4200  L  target tag=armour route=1700-4200
+obj = t34        4250  L  target tag=armour route=1700-4250
+obj = kv1        4310  L  target tag=armour route=1700-4310
+obj = t34        4360  L  target tag=armour route=1700-4360
+# the second wave, further back
+obj = t34        5600  L  target tag=armour route=1700-5600
+obj = t34        5650  L  target tag=armour route=1700-5650
+obj = t34        5700  L  target tag=armour route=1700-5700
+# supply trucks following the tanks
+obj = truck      5900  L  route=1700-5900
+obj = bowser     5930  L  route=1700-5930
+# mobile flak with the column, and infantry
+obj = dshk       4500  L
+obj = k61        4700  L
+obj = dshk       5800  L
+obj = k61        6100  L
+# dug in along the line of advance, covering the column as it passes
+# (balance: the columns used to drive away from all their flak)
+obj = dshk       3150  L
+obj = k61        3700  L
+obj = squad      4450  n=5 spacing=9
+obj = squad      5750  n=5 spacing=9
+
+[objectives]
+stop      = tag=armour x=2000 text=Stop the tanks before our lines
+protect   = tag=ours text=Do not hit our own positions
+land      = text=Land at home base
+
+[events]
+event = time 5 : message THE SOVIET ARMOUR IS ADVANCING - HIT THEM FROM BEHIND
+event = destroyed tag=armour count=4 : message THE FIRST WAVE IS BROKEN
+event = enter 3600-4800 : message AIM FOR THE ENGINE DECKS - THE FRONT ARMOUR IS TOO THICK
+event = time 60 : message LA-5 FIGHTERS INBOUND - WATCH YOUR TAIL
+event = time 60 : fighters la5 2 right 350

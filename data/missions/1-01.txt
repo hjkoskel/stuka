@@ -1,0 +1,57 @@
+# Mission 1-01: a dawn raid on a forward Soviet airfield, June 1941.
+
+[mission]
+title     = Airfield at Dubno
+date      = 26 June 1941, dawn
+season    = summer
+light     = dawn
+plane     = ju87b2
+briefing  = briefings/1-01.txt
+
+[terrain]
+width     = 6500
+seed      = 2606
+profile   = 0:900 720:900 1000:890 1500:872 1900:886 2300:896 2500:902
+profile   = 2700:906 3000:898 3500:880 3900:896 4150:906 5300:906 5600:890 6000:868 6500:880
+surface   = 0-100:grass/30 100-700:runway 700-2500:grass/35 2500-2580:water 2580-2900:field
+surface   = 2900-4150:grass/18 4150-5250:runway 5250-5400:road 5400-6500:grass/40
+clouds    = 18 200-640
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# hangars and the fuel dump
+obj = hangar    4320  L  target tag=hangars
+obj = fueltank  4820  L  target tag=fuel
+obj = fueltank  4860  L  target tag=fuel
+obj = barracks  5160  L
+obj = hangar    5080  L  target tag=hangars
+# six I-16s parked in a row along the runway
+obj = i16       4430  L  target tag=fighters
+obj = i16       4475  L  target tag=fighters
+obj = i16       4520  L  target tag=fighters
+obj = i16       4610  L  target tag=fighters
+obj = i16       4655  L  target tag=fighters
+obj = i16       4700  L  target tag=fighters
+# a fuel bowser going from aircraft to aircraft
+obj = bowser    4760  L  route=4400-5000 patrol
+# light defences: machine guns and one 37 mm
+obj = dshk      4260  L
+obj = dshk      4570  L
+obj = k61       4960  L
+obj = dshk      5240  L
+obj = squad     4400  n=3 spacing=8
+obj = squad     4900  n=4 spacing=7
+obj = squad     2620  n=5 spacing=9
+
+[objectives]
+destroy   = tag=fighters count=all text=Destroy the six parked I-16 fighters
+destroy   = tag=fuel count=all text=Destroy the fuel dump
+land      = text=Land at home base
+
+[events]
+event = alarm : message THE AIRFIELD IS ALERTED - CREWS RUN FOR THEIR AIRCRAFT
+event = destroyed tag=fighters count=3 : message HALF THE FIGHTERS ARE BURNING
+event = destroyed tag=fuel : message THE FUEL DUMP IS GONE

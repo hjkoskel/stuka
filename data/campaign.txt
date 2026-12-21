@@ -1,0 +1,53 @@
+# The campaign: chapters of missions flown in order. A mission opens
+# when the one before it has been accomplished.
+#   [chapter N]  title, date, intro (each intro line is a paragraph),
+#                missions (ids from data/missions/)
+#   [campaign]   ending (shown once after the last mission)
+
+[chapter 0]
+title    = Training
+date     = May 1941
+intro    = Your Stukageschwader is about to move east. One more training flight on the home field: take-off, a dive on the practice targets and a landing.
+intro    = Every mission is flown in the same way. Fly to the target, dive on it with the dive brakes out, pull out and come home. Land at home to rearm. Most missions only count once you are back on the ground.
+missions = 0-01
+
+[chapter 1]
+title    = Barbarossa
+date     = June 1941
+intro    = On 22 June 1941 Germany invaded the Soviet Union. The Stuka units are sent against airfields, columns and bridges ahead of the Panzer groups.
+intro    = The Soviet air force was caught on its airfields in the first days. Its defences are light so far, but they grow stronger week by week.
+missions = 1-01 1-02
+
+[chapter 2]
+title    = Before Moscow
+date     = October - December 1941
+intro    = Autumn rain turns the roads to mud, then the frost comes. The drive on Moscow slows and stops at the gates of the city.
+intro    = In December the Soviet counter-offensive begins. The railways that bring up its troops are now the targets, and they are guarded by heavy flak.
+missions = 2-01 2-02
+
+[chapter 3]
+title    = Stalingrad
+date     = Autumn 1942
+intro    = The summer offensive has reached the Volga. The city of Stalingrad is fought over street by street and factory by factory.
+intro    = The Soviet air force is stronger now: Yaks patrol over the city, and every factory and river crossing is ringed with guns.
+missions = 3-01 3-02
+
+[chapter 4]
+title    = Kursk
+date     = July 1943
+intro    = After Stalingrad the initiative has passed to the Red Army. At Kursk the last great German offensive in the east meets prepared defences and massed armour.
+intro    = Now you fly in support of our own Panzers, with Bf 109s as escort. Our tanks are dark yellow with a white cross: keep your bombs off them.
+intro    = The Ju 87G-1 carries two 37 mm cannon instead of bombs, to hunt tanks. Its shells pierce the thin engine deck and the rear, rarely the front plate.
+missions = 4-00 4-01 4-02
+
+[chapter 5]
+title    = Karelian Isthmus
+date     = June - July 1944
+intro    = On 9 June 1944 the Red Army attacked Finland on the Karelian Isthmus and took Viipuri on 20 June. Marshal Mannerheim asked Germany for help. A Luftwaffe battle group under Oberstleutnant Kurt Kuhlmey flew in to Immola: the Ju 87D-5s of I./SG 3 and the Fw 190s of II./JG 54 and I./SG 5, some 70 aircraft.
+intro    = For five weeks Gefechtsverband Kuhlmey flew beside the Finnish Air Force at Tali, Ihantala and Vuosalmi, against an enemy with more than ten times as many aircraft. The Ju 87D-5 is heavier and faster than the old B-2, with 20 mm cannon in its wings.
+missions = 5-01 5-02 5-03
+
+[campaign]
+ending   = The Finnish line held at Tali-Ihantala and Vuosalmi, and in mid-July the Red Army began moving its troops from the Isthmus to the south. Gefechtsverband Kuhlmey left Finland on 23 July 1944, after some 2,700 sorties; it had lost 41 aircraft and 23 pilots. Finland made an armistice with the Soviet Union in September 1944.
+ending   = Elsewhere the Ju 87 squadrons fought on through the long retreat, more and more often against overwhelming fighters and flak. The Red Army did not stop until it reached Berlin in 1945. The war in the east cost the lives of tens of millions of soldiers and civilians.
+ending   = Thank you for playing Stuka, designed by Henri Koskela and inspired by Triplane Turmoil. Every mission can be flown again from the campaign screen, and the high scores are waiting.

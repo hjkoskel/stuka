@@ -1,0 +1,7 @@
+# Any key ends the demo and returns to the title screen.
+#args --title --no-save
+#ticks 900
+#expect state=0
+0
+850 FIRE
+851

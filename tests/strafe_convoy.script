@@ -1,0 +1,10 @@
+# Shallow dive onto the truck convoy with the MG 17s: a truck and the
+# fuel bowser (secondary explosion) are destroyed, with four soldiers
+# nearby, then pull out.
+#args --no-defences --air 2700 110
+#expect score=58 alive=1
+0 PUSH
+6
+20 FIRE
+50 FIRE PULL
+59

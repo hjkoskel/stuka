@@ -1,0 +1,81 @@
+# Mission 5-02: the dawn strike at Ihantala, 3 July 1944.
+#
+# History: on 3 July 1944 the Soviet 21st Army was to attack at Ihantala
+# at 04:00. Finnish intelligence had found out the time; about 40 Finnish
+# and 40 German bombers hit the Soviet start positions two minutes
+# before, and the Finnish artillery fired its heaviest day of the battle
+# (over 12,000 rounds). The attack went in all the same and was held.
+
+[mission]
+title     = Two Minutes to Four
+date      = 3 July 1944, 03:58
+season    = summer
+light     = dawn
+plane     = ju87d5
+briefing  = briefings/5-02.txt
+
+[terrain]
+width     = 7400
+seed      = 307
+profile   = 0:900 720:900 1000:890 1500:880 1800:888 2000:894 2600:898 3200:894
+profile   = 3800:888 4400:878 5200:872 6000:884 6800:878 7400:886
+surface   = 0-100:grass/30 100-700:runway 700-1800:grass/60 1800-2000:field
+surface   = 2000-2700:field 2700-3900:field 3900-5000:grass/50 5000-5300:road
+surface   = 5300-7400:grass/60
+# the Finnish line at Ihantala, the open fields in front of it, and the
+# Soviet troops waiting in the fields and at the edge of the forest
+trenches  = 1830 1890 1950
+craters   = 2000-2800 22
+craters   = 2900-3700 6
+smoke     = 4
+clouds    = 8 180-500
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# Finnish positions: do not bomb them
+obj = bunker     1860  R  german tag=ours
+obj = bunker     1930  R  german tag=ours
+obj = t34        2350  L  wreck
+obj = t34        2600  R  wreck
+# the start positions: tanks, guns and supplies waiting for 04:00
+obj = t34        3000  L  target tag=assembly
+obj = t34        3060  L  target tag=assembly
+obj = kv1        3200  L  target tag=assembly
+obj = su122      3320  L  target tag=assembly
+obj = t34        3450  L  target tag=assembly
+obj = depot      3600  L  target tag=assembly
+obj = truck      3680  L  target
+obj = bowser     3710  L  target
+obj = depot      3800  L  target tag=assembly
+obj = squad      3100  n=6 spacing=8
+obj = squad      3380  n=6 spacing=8
+obj = squad      3700  n=5 spacing=9
+# flak covering the start positions
+obj = dshk       2950  L
+obj = k61        3500  L
+obj = dshk       3900  L
+obj = k52        4300  L
+obj = k61        4700  L
+
+[objectives]
+destroy   = tag=assembly count=5 text=Hit the start positions before 04:00
+stop      = tag=attack x=2000 text=Stop the attack before the Finnish line
+protect   = tag=ours text=Do not hit the Finnish positions
+land      = text=Land at Immola
+
+[events]
+event = time 3 : message 40 FINNISH AND 40 GERMAN BOMBERS ARE ON THEIR WAY
+event = destroyed tag=assembly count=5 : message THE START POSITIONS ARE BURNING
+event = time 100 : message 04:00 - THE SOVIET ATTACK GOES IN
+event = time 100 : spawn t34 4300 L target tag=attack route=1800-4300
+event = time 100 : spawn t34 4360 L target tag=attack route=1800-4360
+event = time 100 : spawn su122 4440 L target tag=attack route=1800-4440
+event = time 100 : spawn t34 4520 L target tag=attack route=1800-4520
+event = time 110 : message LA-5S ARE COVERING THE ATTACK
+event = time 110 : fighters la5 2 right 340
+# the 13th Air Army had some 235 Il-2s over the Isthmus on 9 June 1944
+event = time 130 : message IL-2S ARE ATTACKING THE FINNISH LINE - CATCH THEM
+event = time 130 : fighters il2 2 right 160

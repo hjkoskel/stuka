@@ -1,0 +1,15 @@
+# The dive-bombing run of dive_bomb.script at full resolution on a 4K
+# window: what the window shows must not change the outcome.
+#args --fullres --window 3840x2160
+#expect score=90 alive=1
+0 THR_UP
+100 PULL
+106
+700 PUSH
+716
+1752 BRAKES THR_DOWN PUSH
+1755 THR_DOWN PUSH
+1780 THR_DOWN
+1790
+1838 BOMB
+1840

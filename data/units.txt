@@ -1,0 +1,389 @@
+# Stuka ground unit types.
+#
+# kind      structure | vehicle | train | gun
+# sprite    name in data/gfx/sprites.spr
+# hp        hit points
+# armour    front, top, rear. A bullet or shell damages the unit only if
+#           its penetration is greater than the armour on the side it hits
+#           (MG 17 = 1, BK 3.7 = 6 at the muzzle, falling to 3 at the
+#           end of its range). Blast damage is divided by
+#           (2 + top) / 2.
+# points    score for destroying it
+# speed     movement, 1/256 px per tick
+# wheeled   1 = cannot cross craters (trucks), 0 = tracked
+# burn      ticks of fire after destruction
+# secondary radius of a secondary explosion (fuel, ammunition), 0 = none
+# smoke     1 = smokestack: a locomotive smokes while it moves, a structure
+#           (a factory chimney) all the time
+# smoke_x   where the smoke rises, px forward of the centre
+# naval     1 = a boat: moves only on water
+# flies     parked aircraft: the fighter (planes.txt) it scrambles as when
+#           the alarm sounds, if the runway ahead is not cratered
+#
+# name      what the player is told, e.g. when we lose one ("Panzer IV")
+# fire      damage, penetration, range px, reload ticks: the main gun of
+#           a tank or anti-tank gun, fired at the nearest armed unit of
+#           the other side in range (never at the player). Armed units
+#           halt to fight. Kills by it score nothing for the player.
+#
+# Guns (kind = gun) also have:
+# crew      soldiers that man the gun; it fires only while one is at it
+# weapon    mg    - tracer bullets that hit on contact
+#           shell - contact shells that self-destruct (small burst) at
+#                   the end of their fuse
+#           flak  - time-fused shells that burst at the predicted point
+# range     px (1 px = 6 m)
+# muzzle    shell speed, px per tick
+# rate      ticks between rounds; burst = rounds, then reload ticks
+# damage    per hit (or at the centre of a burst)
+# burst_r   burst radius px for shell and flak
+# spread    aiming error px at short range; grows with target speed,
+#           dive angle and range
+# traverse  barrel slew, 1/256 degree per tick
+# barrel    barrel length px, drawn from the mount point
+# mount     mount point: px forward, px up from the pivot
+
+[hangar]
+kind      = structure
+sprite    = hangar
+hp        = 320
+armour    = 1, 1, 1
+points    = 60
+burn      = 420
+
+[barracks]
+kind      = structure
+sprite    = barracks
+hp        = 200
+armour    = 0, 0, 0
+points    = 40
+burn      = 360
+
+[fueltank]
+kind      = structure
+sprite    = fueltank
+hp        = 120
+armour    = 0, 0, 0
+points    = 50
+burn      = 600
+secondary = 30
+
+[bunker]
+kind      = structure
+sprite    = bunker
+hp        = 420
+armour    = 6, 3, 6
+points    = 50
+
+[depot]
+kind      = structure
+sprite    = depot
+hp        = 160
+armour    = 0, 0, 0
+points    = 45
+burn      = 300
+secondary = 22
+
+[t26]
+kind      = vehicle
+sprite    = t26
+hp        = 110
+armour    = 2, 1, 1
+points    = 60
+speed     = 100
+burn      = 240
+fire      = 20, 3, 160, 60
+
+[t34]
+kind      = vehicle
+sprite    = t34
+hp        = 200
+armour    = 5, 2, 3
+points    = 120
+speed     = 120
+burn      = 300
+secondary = 10
+fire      = 40, 6, 220, 90
+
+[kv1]
+kind      = vehicle
+sprite    = kv1
+hp        = 300
+armour    = 7, 3, 4
+points    = 160
+speed     = 80
+burn      = 300
+secondary = 10
+fire      = 40, 6, 220, 100
+
+[t70]
+# light tank: fast, thin armour, the 45 mm gun is no threat to anyone
+kind      = vehicle
+sprite    = t70
+hp        = 120
+armour    = 4, 1, 2
+points    = 80
+speed     = 150
+burn      = 240
+secondary = 6
+fire      = 20, 3, 160, 60
+
+[su122]
+# assault gun on the T-34 chassis
+kind      = vehicle
+sprite    = su122
+hp        = 200
+armour    = 5, 2, 3
+points    = 130
+speed     = 110
+burn      = 300
+secondary = 12
+fire      = 70, 7, 200, 140
+
+[truck]
+kind      = vehicle
+sprite    = truck
+hp        = 40
+armour    = 0, 0, 0
+points    = 20
+speed     = 180
+wheeled   = 1
+burn      = 200
+
+[bowser]
+kind      = vehicle
+sprite    = bowser
+hp        = 40
+armour    = 0, 0, 0
+points    = 30
+speed     = 160
+wheeled   = 1
+burn      = 400
+secondary = 18
+
+[loco]
+kind      = train
+sprite    = loco
+hp        = 160
+armour    = 1, 1, 1
+points    = 100
+speed     = 150
+burn      = 360
+smoke     = 1
+
+[boxcar]
+kind      = train
+sprite    = boxcar
+hp        = 70
+armour    = 0, 0, 0
+points    = 25
+burn      = 300
+
+[ammocar]
+kind      = train
+sprite    = ammocar
+hp        = 60
+armour    = 0, 0, 0
+points    = 40
+burn      = 200
+secondary = 26
+
+[tankcar]
+kind      = train
+sprite    = tankcar
+hp        = 60
+armour    = 0, 0, 0
+points    = 35
+burn      = 500
+secondary = 20
+
+# ---------------------------------------------------------------- AA guns
+
+[dshk]
+kind      = gun
+sprite    = dshk
+hp        = 30
+armour    = 0, 0, 0
+points    = 30
+burn      = 60
+crew      = 2
+weapon    = mg
+range     = 150
+muzzle    = 8
+rate      = 3
+burst     = 10
+reload    = 24
+damage    = 3
+spread    = 12
+traverse  = 1800
+barrel    = 7
+mount     = 0, 6
+
+[k61]
+kind      = gun
+sprite    = k61
+hp        = 60
+armour    = 1, 0, 1
+points    = 50
+burn      = 120
+crew      = 3
+weapon    = shell
+range     = 280
+muzzle    = 7
+rate      = 5
+burst     = 4
+reload    = 75
+damage    = 8
+burst_r   = 6
+spread    = 14
+traverse  = 900
+barrel    = 11
+mount     = 1, 7
+
+[k52]
+kind      = gun
+sprite    = k52
+hp        = 90
+armour    = 1, 0, 1
+points    = 80
+burn      = 160
+crew      = 4
+weapon    = flak
+range     = 700
+muzzle    = 9
+rate      = 70
+burst     = 1
+reload    = 0
+damage    = 24
+burst_r   = 16
+spread    = 14
+traverse  = 400
+barrel    = 15
+mount     = 0, 9
+
+# ---------------------------------------------------------------- airfields, rail
+
+[i16]
+kind      = structure
+sprite    = i16
+flies     = i16
+hp        = 40
+armour    = 0, 0, 0
+points    = 60
+burn      = 240
+secondary = 12
+
+[station]
+kind      = structure
+sprite    = station
+hp        = 380
+armour    = 1, 1, 1
+points    = 70
+burn      = 480
+
+[watertower]
+kind      = structure
+sprite    = watertower
+hp        = 140
+armour    = 0, 0, 0
+points    = 30
+burn      = 120
+
+[factory]
+# a workshop hall of a Stalingrad factory
+kind      = structure
+sprite    = factory
+hp        = 520
+armour    = 1, 1, 1
+points    = 120
+burn      = 600
+secondary = 8
+
+[chimney]
+kind      = structure
+sprite    = chimney
+hp        = 180
+armour    = 2, 2, 2
+points    = 40
+smoke     = 1
+
+[barge]
+# a troop barge crossing the Volga, pushed by a tug
+kind      = vehicle
+sprite    = barge
+hp        = 70
+armour    = 0, 0, 0
+points    = 70
+speed     = 45
+naval     = 1
+smoke     = 1
+smoke_x   = 18
+burn      = 200
+
+# ---------------------------------------------------------------- Karelian Isthmus 1944
+
+[howitzer]
+# a dug-in 152 mm ML-20 gun-howitzer: the artillery of the river crossings
+kind      = structure
+sprite    = howitzer
+hp        = 150
+armour    = 2, 1, 1
+points    = 90
+burn      = 200
+secondary = 16
+
+[aboat]
+# a wooden assault boat with an outboard motor and a squad aboard
+kind      = vehicle
+sprite    = aboat
+hp        = 30
+armour    = 0, 0, 0
+points    = 40
+speed     = 70
+naval     = 1
+burn      = 120
+
+# ---------------------------------------------------------------- German armour
+# Mark them with "german" in a mission. They fight the Soviet tanks and
+# anti-tank guns; bombing or strafing them is friendly fire.
+
+[pz4]
+# Panzer IV Ausf. H, 1943: the long 7.5 cm gun outranges a T-34's
+name      = Panzer IV
+kind      = vehicle
+sprite    = pz4
+hp        = 200
+armour    = 5, 2, 3
+points    = 120
+speed     = 110
+burn      = 300
+secondary = 10
+fire      = 45, 8, 260, 80
+
+[stug3]
+# Sturmgeschuetz III Ausf. G: a low assault gun, thick in front
+name      = StuG III
+kind      = vehicle
+sprite    = stug3
+hp        = 180
+armour    = 6, 2, 3
+points    = 110
+speed     = 100
+burn      = 280
+secondary = 8
+fire      = 45, 8, 240, 90
+
+# ---------------------------------------------------------------- Soviet anti-tank guns
+
+[zis3]
+# ZiS-3 76 mm divisional gun, dug in on a "Pakfront": deadly to our tanks
+# from the flank, a small target from the air
+name      = ZiS-3 gun
+kind      = structure
+sprite    = zis3
+hp        = 60
+armour    = 2, 0, 1
+points    = 50
+burn      = 60
+secondary = 6
+fire      = 50, 6, 220, 50

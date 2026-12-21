@@ -1,0 +1,87 @@
+# Mission 4-02: Ju 87G-1 against a massed tank attack at Prokhorovka,
+# July 1943. Two echelons of armour: light T-70s racing ahead with T-34s,
+# then assault guns and a KV-1. 24 shells for ten tanks: with misses,
+# and the heavier tanks needing two hits, most players land to rearm.
+
+[mission]
+title     = The Tank Field at Prokhorovka
+date      = 12 July 1943, morning
+season    = steppe
+plane     = ju87g1
+briefing  = briefings/4-02.txt
+
+[terrain]
+width     = 9000
+seed      = 712
+profile   = 0:900 720:900 1000:894 1600:886 2200:890 2800:896 3400:888
+profile   = 4000:880 4600:886 5200:896 5800:892 6400:880 7000:874 7600:882
+profile   = 8200:890 9000:884
+surface   = 0-100:grass/10 100-700:runway 700-1700:grass/5 1700-2100:wheat
+surface   = 2100-2400:field 2400-3300:wheat 3300-3500:road 3500-4400:wheat
+surface   = 4400-5600:grass/2 5600-6600:wheat 6600-7600:grass/3 7600-9000:wheat
+trenches  = 2180 2240 2330 2420 2500
+craters   = 2400-3600 30
+craters   = 4200-5200 12
+craters   = 6300-7000 6
+smoke     = 8
+clouds    = 6 200-480
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# our positions
+obj = bunker     2260  R  german tag=ours
+obj = bunker     2380  R  german tag=ours
+# the field after yesterday's fighting
+obj = t34        2700  L  wreck
+obj = t70        2860  L  wreck
+obj = t34        3120  R  wreck
+obj = truck      3400  L  wreck
+obj = kv1        3900  L  wreck
+obj = t34        5050  L  wreck
+# first echelon: T-70s racing ahead of the T-34s
+obj = t70        4400  L  target tag=armour route=2100-4400
+obj = t70        4470  L  target tag=armour route=2100-4470
+obj = t70        4540  L  target tag=armour route=2100-4540
+obj = t34        4750  L  target tag=armour route=2100-4750
+obj = t34        4820  L  target tag=armour route=2100-4820
+# second echelon: assault guns, more T-34s and a KV-1
+obj = t34        6500  L  target tag=armour route=2100-6500
+obj = su122      6600  L  target tag=armour route=2100-6600
+obj = t34        6700  L  target tag=armour route=2100-6700
+obj = su122      6800  L  target tag=armour route=2100-6800
+obj = kv1        7000  L  target tag=armour route=2100-7000
+# supply column
+obj = truck      7400  L  route=2100-7400
+obj = bowser     7440  L  route=2100-7440
+obj = truck      7480  L  route=2100-7480
+# flak with each echelon, and the infantry riding behind
+obj = dshk       4950  L
+obj = k61        5300  L
+obj = dshk       6950  L
+obj = k61        7300  L
+obj = k52        7800  L
+# dug in along the line of advance: the last mission has the densest
+# flak of the campaign
+obj = dshk       3500  L
+obj = k61        4250  L
+obj = dshk       4650  L
+obj = squad      4900  n=6 spacing=8
+obj = squad      6900  n=6 spacing=8
+
+[objectives]
+stop      = tag=armour x=2100 text=Stop all the tanks before our lines
+protect   = tag=ours text=Do not hit our own positions
+land      = text=Land at home base
+
+[events]
+event = time 3 : message TEN TANKS IN TWO ECHELONS - TWENTY-FOUR SHELLS. RETURN TO REARM
+event = enter 3600-4600 : message THE T-70S ARE FAST BUT THIN-SKINNED
+event = destroyed tag=armour count=5 : message THE FIRST ECHELON IS BURNING
+event = enter 6000-7200 : message THE KV-1 NEEDS TWO HITS IN THE REAR
+event = time 70 : message LA-5S OVER THE BATTLEFIELD
+event = time 70 : fighters la5 2 right 320
+event = time 200 : fighters yak1 2 right 380
+event = destroyed tag=armour : message THE ATTACK HAS BEEN BROKEN - RETURN HOME

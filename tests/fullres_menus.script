@@ -1,0 +1,15 @@
+# With full resolution chosen, the menus stay 320x200 and the flight
+# gets the window's size.
+#args --title --no-save --fullres --window 1600x900
+#ticks 70
+#expect state=3 mission=range frame=1600x900
+5 DOWN
+6
+10 CONFIRM
+11
+20 CONFIRM
+21
+40 CONFIRM
+41
+50 CONFIRM
+51

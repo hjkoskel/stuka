@@ -1,0 +1,4 @@
+# Full throttle but never pull: the aircraft runs off the runway into the trees.
+#expect alive=0
+0 THR_UP
+40

@@ -1,0 +1,6 @@
+# F10 (DISPLAY) switches back to retro 320x200 in flight.
+#args --no-save --fullres --window 1600x900
+#ticks 30
+#expect state=3 frame=320x200
+10 DISPLAY
+11

@@ -1,0 +1,13 @@
+# F1 on the title opens the help; ENTER closes it without choosing the
+# campaign; ESC closes it the same way.
+#args --title --no-save
+#ticks 60
+#expect state=0 help=0
+5 HELP
+6
+10 CONFIRM
+11
+20 HELP
+21
+30 MENU
+31

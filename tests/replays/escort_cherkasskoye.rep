@@ -1,0 +1,16 @@
+# Stuka replay
+version 1
+mission 4-00
+plane ju87d5
+difficulty 0
+autopull 1
+aim_aid 0
+defences 1
+air -1 0
+wave -
+ticks 2000
+crc bae879ac
+v 0 320
+i 0 8 8
+i 40 1 1
+i 62 0 0

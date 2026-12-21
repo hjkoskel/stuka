@@ -1,0 +1,9 @@
+# The debriefing's music: a failed mission with the pilot alive (the
+# armoured column reaches the river) plays the failure tune, not the
+# lament for a killed pilot (debrief_replay.script checks that one).
+#args --no-defences --no-save
+#ticks 5200
+#expect state=4 alive=1 result=2 music=4
+0
+5100 CONFIRM
+5101

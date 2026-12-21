@@ -1,0 +1,49 @@
+# Mission 1-02: a retreating Soviet column on the road east of Minsk.
+
+[mission]
+title     = The Road to Minsk
+date      = 28 June 1941, noon
+season    = summer
+plane     = ju87b2
+briefing  = briefings/1-02.txt
+
+[terrain]
+width     = 7600
+seed      = 2806
+profile   = 0:900 720:900 1000:886 1600:872 2200:890 2600:900 6000:900
+profile   = 6400:884 7000:870 7600:880
+surface   = 0-100:grass/20 100-700:runway 700-2500:grass/40 2500-2600:field
+surface   = 2600-6200:road 6200-7600:grass/50
+clouds    = 16 180-600
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# the column drives east, away from us, towards the forest
+obj = t26        3300  R  target tag=column route=3300-6150
+obj = truck      3260  R  target tag=column route=3260-6150
+obj = truck      3230  R  target tag=column route=3230-6150
+obj = bowser     3200  R  target tag=column route=3200-6150
+obj = t26        3160  R  target tag=column route=3160-6150
+obj = truck      3120  R  target tag=column route=3120-6150
+obj = truck      3090  R  target tag=column route=3090-6150
+obj = bowser     3060  R  target tag=column route=3060-6150
+obj = t26        3020  R  target tag=column route=3020-6150
+# machine guns along the road, a 37 mm at the forest edge
+obj = dshk       3700  L
+obj = dshk       4600  L
+obj = k61        5600  L
+obj = squad      3400  n=6 spacing=8
+obj = squad      4200  n=5 spacing=9
+
+[objectives]
+destroy   = tag=column count=6 text=Destroy six vehicles of the column
+land      = text=Land at home base
+
+[events]
+event = time 3 : message THE COLUMN IS HEADING FOR THE FOREST - CATCH IT ON THE ROAD
+event = destroyed tag=column count=3 : message THE COLUMN IS BREAKING UP
+event = time 120 : message I-16S ARE COMING TO COVER THE COLUMN
+event = time 120 : fighters i16 2 right 300

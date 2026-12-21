@@ -1,0 +1,57 @@
+# Mission 2-01: cut the railway at Vyazma, October 1941.
+
+[mission]
+title     = Railway Station at Vyazma
+date      = 4 October 1941, morning
+season    = autumn
+plane     = ju87b2
+briefing  = briefings/2-01.txt
+
+[terrain]
+width     = 7500
+seed      = 410
+profile   = 0:900 720:900 1100:884 1600:870 2000:892 2200:902 2300:902 2500:890
+profile   = 3000:876 3400:890 3800:904 4600:904 5800:904 6300:892 6800:884 7500:884
+surface   = 0-100:grass/20 100-700:runway 700-2200:grass/40 2200-2300:water
+surface   = 2300-3200:grass/50 3200-4200:road 4200-7500:rail
+clouds    = 26 140-560
+
+[home]
+runway    = 100-700
+start     = 150 R
+
+[objects]
+# the station
+obj = depot      4880  L  target tag=supplies
+obj = station    5230  L  target tag=station
+obj = watertower 5330  L  target
+obj = depot      5470  L  target tag=supplies
+# a supply train standing at the platform
+obj = loco       5150  L  target tag=loco cartag=cars cars=ammocar,ammocar,boxcar,tankcar,boxcar
+# trucks on the road to the front
+obj = truck      3400  L  target route=3300-4400 patrol
+obj = truck      3426  L  target route=3300-4400 patrol
+obj = bowser     3452  L  target route=3300-4400 patrol
+# defences
+obj = k52        4700  L
+obj = k61        4960  L
+obj = dshk       5060  L
+obj = k61        5600  L
+obj = dshk       5700  L
+obj = k52        5900  L
+obj = squad      5000  n=5 spacing=8
+obj = squad      5560  n=4 spacing=8
+obj = squad      2350  n=4 spacing=10
+
+[objectives]
+destroy   = tag=loco count=2 text=Destroy both locomotives
+destroy   = tag=station count=all text=Destroy the station building
+land      = text=Land at home base
+
+[events]
+event = alarm : message FLAK OPENS UP OVER THE STATION
+event = time 75 : message A SECOND TRAIN IS APPROACHING FROM THE EAST
+event = time 75 : spawn loco 7450 L target tag=loco cartag=cars route=5700-7450 cars=boxcar,tankcar,boxcar,ammocar
+event = destroyed tag=loco count=2 : message BOTH LOCOMOTIVES DESTROYED - THE LINE IS CUT
+event = time 150 : message ENEMY FIGHTERS APPROACHING FROM THE EAST
+event = time 150 : fighters i16 2 right 300

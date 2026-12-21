@@ -1,0 +1,456 @@
+# Stuka aircraft definitions.
+#
+# Units: mass in 10 kg, speed in game units (km/h = speed / 6),
+# turn in 1/256 degree per tick (30 ticks per second), power is
+# static thrust (force units), drag coefficients are Q8.
+#
+# Weapons:
+#   gun     = <type>, <count>, <ammo per gun>     forward guns
+#   rear    = <type>, <ammo>                       rear gunner
+#   centre  = <bomb type>                          SC250 | SC500 | SC1000
+#   wings   = <bomb type>, <count>                 usually SC50, 4
+
+[ju87b2]
+name       = Ju 87B-2
+sprite     = ju87b
+engine     = jumo211
+power      = 11500
+vprop      = 4300
+mass       = 276
+cd         = 46
+cd_brake   = 52
+turn       = 1100
+vstall     = 820
+vne        = 4300
+fuel       = 32000
+hp_airframe = 100
+hp_engine  = 60
+siren      = 1
+gun        = MG17, 2, 500
+rear       = MG15, 450
+centre     = SC500
+wings      = SC50, 4
+
+[ju87g1]
+name       = Ju 87G-1
+sprite     = ju87g
+engine     = jumo211
+power      = 12000
+vprop      = 4000
+mass       = 300
+cd         = 62
+cd_brake   = 52
+turn       = 920
+vstall     = 900
+vne        = 4100
+fuel       = 30000
+hp_airframe = 120
+hp_engine  = 70
+siren      = 0
+gun        = BK37, 2, 12
+rear       = MG81Z, 600
+
+[ju87d5]
+# Jumo 211J with 1,420 hp, heavier and better armoured than the B-2;
+# two 20 mm MG 151/20 in the wings instead of the MG 17s. The siren was
+# usually removed from the D series.
+name       = Ju 87D-5
+sprite     = ju87d
+engine     = jumo211
+power      = 13600
+vprop      = 4400
+mass       = 310
+cd         = 48
+cd_brake   = 52
+turn       = 1000
+vstall     = 860
+vne        = 4400
+fuel       = 34000
+hp_airframe = 120
+hp_engine  = 75
+siren      = 0
+gun        = MG151, 2, 180
+rear       = MG81Z, 600
+centre     = SC500
+wings      = SC50, 4
+
+# ---------------------------------------------------------------- German fighters
+#
+# Fighters and fighter-bombers: no dive brakes (cd_brake 0; their sprites
+# show the undercarriage instead, near the ground), no rear gunner, and
+# bombs on an ETC rack (rack = 1) instead of the Ju 87's swinging crutch.
+#   ground_att = 0   a nose wheel: the aircraft stands level (default: 11
+#                    degrees nose-up on a tail wheel)
+#   engine = <name>  its sound (src/audio.c): jumo211 (the Ju 87's),
+#                    db601, db605, bmw801 (radial), jumo213, jumo004 (jet)
+#   gun_damage, tactic   as for the Soviet fighters below: how they fly and
+#                    hit when the AI flies them as escorts (mission key
+#                    escort = TYPE COUNT)
+#   gun2 = <type>, <count>, <ammo per gun>    a second group of guns,
+#                                             fired with the first
+# Gun types: MG17 (7.92 mm), MG131 (13 mm), MGFF and MG151 (20 mm),
+# MK108 (30 mm), BK37 (37 mm). Top speeds are those of the real aircraft
+# near the ground, within about 10 per cent.
+
+[bf109e7]
+# 1941: the fighter-bomber of Barbarossa, an SC 250 under the fuselage
+name       = Bf 109 E-7
+sprite     = bf109e
+engine     = db601
+gun_damage = 6
+tactic     = turn
+power      = 17600
+vprop      = 5000
+mass       = 260
+cd         = 36
+cd_brake   = 0
+turn       = 1350
+vstall     = 880
+vne        = 4500
+fuel       = 22000
+hp_airframe = 55
+hp_engine  = 35
+gun        = MG17, 2, 1000
+gun2       = MGFF, 2, 60
+centre     = SC250
+rack       = 1
+
+[bf109f4]
+name       = Bf 109 F-4
+sprite     = bf109f
+engine     = db601
+gun_damage = 7
+tactic     = turn
+power      = 21600
+vprop      = 5400
+mass       = 280
+cd         = 34
+cd_brake   = 0
+turn       = 1300
+vstall     = 900
+vne        = 4700
+fuel       = 22000
+hp_airframe = 60
+hp_engine  = 35
+gun        = MG151, 1, 200
+gun2       = MG17, 2, 500
+centre     = SC250
+rack       = 1
+
+[bf109g6]
+# the most built Bf 109: the 13 mm guns under the bulges on the cowling
+name       = Bf 109 G-6
+sprite     = bf109g
+engine     = db605
+gun_damage = 8
+tactic     = turn
+power      = 23500
+vprop      = 5600
+mass       = 310
+cd         = 35
+cd_brake   = 0
+turn       = 1250
+vstall     = 940
+vne        = 4800
+fuel       = 22000
+hp_airframe = 65
+hp_engine  = 40
+gun        = MG131, 2, 300
+gun2       = MG151, 1, 150
+centre     = SC250
+rack       = 1
+
+[bf109k4]
+name       = Bf 109 K-4
+sprite     = bf109k
+engine     = db605
+gun_damage = 10
+tactic     = turn
+power      = 30500
+vprop      = 6000
+mass       = 330
+cd         = 34
+cd_brake   = 0
+turn       = 1200
+vstall     = 960
+vne        = 5000
+fuel       = 22000
+hp_airframe = 65
+hp_engine  = 40
+gun        = MG131, 2, 300
+gun2       = MK108, 1, 65
+centre     = SC250
+rack       = 1
+
+[fw190a4]
+name       = Fw 190 A-4
+sprite     = fw190a
+engine     = bmw801
+gun_damage = 9
+tactic     = turn
+power      = 25800
+vprop      = 5600
+mass       = 390
+cd         = 36
+cd_brake   = 0
+turn       = 1250
+vstall     = 950
+vne        = 4800
+fuel       = 26000
+hp_airframe = 80
+hp_engine  = 50
+gun        = MG151, 2, 250
+gun2       = MG17, 2, 900
+rack       = 1
+
+[fw190a8]
+name       = Fw 190 A-8
+sprite     = fw190a
+engine     = bmw801
+gun_damage = 11
+tactic     = turn
+power      = 27200
+vprop      = 5700
+mass       = 430
+cd         = 37
+cd_brake   = 0
+turn       = 1200
+vstall     = 990
+vne        = 4800
+fuel       = 26000
+hp_airframe = 90
+hp_engine  = 55
+gun        = MG151, 4, 200
+gun2       = MG131, 2, 475
+rack       = 1
+
+[fw190f8]
+# the armoured ground-attack Fw 190 that replaced the Ju 87 in 1944
+name       = Fw 190 F-8
+sprite     = fw190f
+engine     = bmw801
+gun_damage = 9
+tactic     = turn
+power      = 22900
+vprop      = 5500
+mass       = 440
+cd         = 40
+cd_brake   = 0
+turn       = 1100
+vstall     = 1020
+vne        = 4600
+fuel       = 26000
+hp_airframe = 110
+hp_engine  = 60
+gun        = MG151, 2, 250
+gun2       = MG131, 2, 475
+centre     = SC500
+wings      = SC50, 4
+rack       = 1
+
+[fw190d9]
+# the long-nosed "Dora", with an in-line Jumo 213 engine
+name       = Fw 190 D-9
+sprite     = fw190d
+engine     = jumo213
+gun_damage = 10
+tactic     = turn
+power      = 30200
+vprop      = 6100
+mass       = 430
+cd         = 35
+cd_brake   = 0
+turn       = 1200
+vstall     = 980
+vne        = 5000
+fuel       = 26000
+hp_airframe = 85
+hp_engine  = 45
+gun        = MG151, 2, 250
+gun2       = MG131, 2, 475
+rack       = 1
+
+[me262a1]
+# the jet fighter: two Jumo 004 turbojets, whose thrust hardly falls off
+# with speed (vprop far above the top speed). Off the runway it gathers
+# speed slower than a piston fighter, whose propeller pulls hardest when
+# slow; past about 550 km/h it out-accelerates every one of them, on to
+# 870 km/h. With the throttle closed the drag slows it as hard. Poor in
+# a turn.
+name       = Me 262 A-1a
+sprite     = me262a
+engine     = jumo004
+gun_damage = 16
+tactic     = boom
+power      = 34000
+vprop      = 30000
+mass       = 670
+cd         = 66
+cd_brake   = 0
+turn       = 900
+vstall     = 1150
+vne        = 5700
+fuel       = 20000
+hp_airframe = 75
+hp_engine  = 30
+gun        = MK108, 4, 90
+rack       = 1
+ground_att = 0
+
+[me262a2]
+# the "Sturmvogel" fighter-bomber: two guns and two SC 250
+name       = Me 262 A-2a
+sprite     = me262b
+engine     = jumo004
+gun_damage = 12
+tactic     = boom
+power      = 33000
+vprop      = 30000
+mass       = 690
+cd         = 70
+cd_brake   = 0
+turn       = 850
+vstall     = 1200
+vne        = 5700
+fuel       = 20000
+hp_airframe = 75
+hp_engine  = 30
+gun        = MK108, 2, 90
+wings      = SC250, 2
+rack       = 1
+ground_att = 0
+
+# ---------------------------------------------------------------- Soviet fighters
+#
+# points     score for shooting one down
+# tactic     turn = stays in a turning fight; boom = diving passes, then
+#            zooms back above the target; ground = a ground-attack
+#            aircraft (Il-2): it goes for our ground units with its guns
+#            and bombs (wings = TYPE, COUNT), and its rear gunner fires
+#            at anyone behind it
+# gun_damage damage per bullet hit
+
+[i16]
+name       = I-16
+sprite     = i16f
+power      = 13200
+vprop      = 4600
+mass       = 150
+cd         = 42
+cd_brake   = 0
+turn       = 1500
+vstall     = 620
+vne        = 4300
+fuel       = 24000
+hp_airframe = 30
+hp_engine  = 20
+gun        = ShKAS, 4, 400
+gun_damage = 1
+points     = 80
+tactic     = turn
+
+[yak1]
+name       = Yak-1
+sprite     = yak1
+power      = 17300
+vprop      = 5000
+mass       = 200
+cd         = 38
+cd_brake   = 0
+turn       = 1300
+vstall     = 720
+vne        = 4700
+fuel       = 24000
+hp_airframe = 36
+hp_engine  = 22
+gun        = ShVAK, 2, 300
+gun_damage = 3
+points     = 100
+tactic     = boom
+
+[la5]
+name       = La-5
+sprite     = la5
+power      = 21400
+vprop      = 5400
+mass       = 220
+cd         = 36
+cd_brake   = 0
+turn       = 1300
+vstall     = 760
+vne        = 4900
+fuel       = 24000
+hp_airframe = 42
+hp_engine  = 26
+gun        = ShVAK, 2, 400
+gun_damage = 5
+points     = 120
+tactic     = boom
+
+# ---------------------------------------------------------------- 1944
+
+[la7]
+# the La-5's refined successor, summer 1944: faster, three 20 mm guns
+name       = La-7
+sprite     = la7
+power      = 25600
+vprop      = 5800
+mass       = 230
+cd         = 34
+cd_brake   = 0
+turn       = 1350
+vstall     = 770
+vne        = 5200
+fuel       = 24000
+hp_airframe = 45
+hp_engine  = 28
+gun        = B20, 3, 200
+gun_damage = 6
+points     = 150
+tactic     = boom
+
+[yak3]
+# the small, light Yak-3, summer 1944: the most agile fighter of the war
+# at low altitude, and a match for anything below 4000 m
+name       = Yak-3
+sprite     = yak3
+power      = 23600
+vprop      = 5600
+mass       = 185
+cd         = 33
+cd_brake   = 0
+turn       = 1550
+vstall     = 700
+vne        = 5000
+fuel       = 22000
+hp_airframe = 36
+hp_engine  = 22
+gun        = ShVAK, 1, 600
+gun_damage = 5
+points     = 140
+tactic     = turn
+
+# ---------------------------------------------------------------- Soviet ground attack
+
+[il2]
+# Il-2M3 "Shturmovik", the two-seater: an armoured tub round the engine and
+# crew, two 23 mm cannon, bombs, and a gunner with a 12.7 mm machine gun
+# looking back. Slow and heavy, and hard to bring down.
+name       = Il-2
+sprite     = il2
+power      = 9700
+vprop      = 4400
+mass       = 420
+cd         = 50
+cd_brake   = 0
+turn       = 900
+vstall     = 820
+vne        = 4000
+fuel       = 26000
+hp_airframe = 120
+hp_engine  = 60
+gun        = VYa, 2, 150
+gun_damage = 3
+wings      = FAB100, 4
+points     = 150
+tactic     = ground

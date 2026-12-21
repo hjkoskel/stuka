@@ -1,0 +1,10 @@
+# Ju 87G-1 steep cannon attack on the tank column from the front: shells
+# bounce off the frontal armour, but go through the thin top armour in a
+# 50 degree dive.
+#args --no-defences --plane ju87g1 --air 4100 300
+#expect score=160 alive=1
+0 PUSH
+14
+30 FIRE
+96 PULL
+116

@@ -1,0 +1,8 @@
+# The Me 262 accelerates slowly on its two jets but leaves the runway well
+# before its end, standing level on its nose wheel until then.
+#args --no-defences --plane me262a1
+#ticks 300
+#expect alive=1 plane=me262a1
+0 THR_UP
+40 PULL
+80

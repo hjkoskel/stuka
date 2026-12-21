@@ -1,0 +1,33 @@
+# Stuka replay
+version 1
+mission 5-01
+plane ju87d5
+difficulty 0
+autopull 1
+aim_aid 0
+defences 1
+air 3600 60
+wave -
+ticks 230
+crc edf499a5
+v 0 320
+i 0 2 2
+i 40 0 0
+i 150 20 20
+i 151 0 0
+i 160 1000 1000
+i 161 0 0
+i 164 1000 1000
+i 165 0 0
+i 168 1000 1000
+i 169 0 0
+i 172 1000 1000
+i 173 0 0
+i 176 1000 1000
+i 177 0 0
+i 180 1000 1000
+i 181 0 0
+i 184 1000 1000
+i 185 0 0
+i 188 400 400
+i 189 0 0

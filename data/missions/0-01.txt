@@ -1,0 +1,42 @@
+# Mission 0-01: the training flight. No defences; messages walk the
+# player through take-off, the dive and the landing.
+
+[mission]
+title     = Training Flight
+date      = May 1941, a training field
+season    = summer
+plane     = ju87b2
+briefing  = briefings/0-01.txt
+
+[terrain]
+width     = 5200
+seed      = 501
+profile   = 0:900 760:900 1000:890 1500:878 2000:892 2400:900 3600:900
+profile   = 4000:886 4600:874 5200:882
+surface   = 0-100:grass/20 100-760:runway 760-2300:grass/26 2300-3600:field
+surface   = 3600-5200:grass/36
+clouds    = 14 200-600
+
+[home]
+runway    = 100-760
+start     = 150 R
+
+[objects]
+# old huts set up as targets
+obj = barracks   2600  L  target tag=practice
+obj = depot      2900  L  target tag=practice
+obj = barracks   3200  L  target tag=practice
+obj = truck      3450  L  target tag=practice
+
+[objectives]
+destroy   = tag=practice count=3 text=Hit three of the practice targets
+land      = text=Land at home base
+
+[events]
+event = time 1 : message FULL THROTTLE (A), THEN PULL UP (UP) AT 160 KM/H
+event = time 14 : message CLIMB TO ABOUT 1500 M AND FLY EAST
+event = time 40 : message THE TARGETS ARE IN THE FIELD AHEAD - RED MARKS
+event = enter 1900-2500 : message DIVE BRAKES (B), THEN PUSH OVER INTO A STEEP DIVE
+event = enter 2400-3400 : message BOMB (CTRL) AT 800 M - THE PULL-OUT IS AUTOMATIC
+event = destroyed tag=practice count=1 : message A HIT - CLIMB AGAIN FOR THE NEXT TARGET
+event = destroyed tag=practice count=3 : message WELL DONE - FLY HOME, SLOW DOWN AND LAND

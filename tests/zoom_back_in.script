@@ -1,0 +1,7 @@
+# The same descent further on: below 100 px above the ground the retro
+# view zooms back in.
+#args --mission 5-01 --air 3000 160 --no-defences
+#ticks 140
+#expect zoom=1 frame=320x200 alive=1
+0 PUSH
+3
