@@ -47,7 +47,7 @@ int main(int argc, char **argv) {
     const char *input = NULL, *shot = NULL, *screen = NULL;
     static char chosen[64];
     long ticks = 100, every = 0, trace = 0, dump = 0, plane = -1, menu = 0, t;
-    int i;
+    int i, n;
 
     for (i = 1; i + 1 < argc; i += 2) {
         if (!strcmp(argv[i], "--ticks"))
@@ -98,11 +98,19 @@ int main(int argc, char **argv) {
     hw_sync();
     for (t = 1; t <= ticks && !g_over; t++) {
         hw_wait_tick();
+        game_world();
+        hw_wait_input();
         tick_input();
         if (!host_pokes(input, t - 1))
             return 2;
         game_tick();
         game_draw();
+        for (i = n = 0; i < N_FI; i++)
+            n += fi_st[i] != FS_FREE;
+        if (n != fi_n) {
+            fprintf(stderr, "stuka64_host: tick %ld: %d fighters, but fi_n is %d\n", t, n, fi_n);
+            return 1;
+        }
         if (trace && t % trace == 0)
             printf("t=%ld x=%d alt=%d kmh=%d ang=%d dive=%d g=%.1f bo=%d thr=%d ud=%d gnd=%d st=%d br=%d ap=%d hp=%d dead=%d cam=%d,%d rds=%d bombs=%d+%d proj=%d score=%d cols=%d chars=%d sfx=%d\n",
                    t, fl_x, flight_alt(), fl_speed / 6, (int)(fl_ang * 360L >> 16), pl_dive, fl_g / 256.0, fl_blackout,

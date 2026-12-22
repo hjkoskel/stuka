@@ -59,6 +59,11 @@ void hw_wait_tick(void);
 /* Waits until the last picture is on the screen. Before any drawing. */
 void hw_wait_flip(void);
 
+/* Waits until just enough of the tick is left for flying and drawing, as
+   measured lately: the stick is read as late as possible before the
+   picture that shows it. */
+void hw_wait_input(void);
+
 void tick_input(void);
 
 #endif

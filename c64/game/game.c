@@ -99,13 +99,8 @@ static u8 keys(void) {
     return paused | g_over;
 }
 
-void game_tick(void) {
-    u8 was_dead = pl_dead;
-    if (keys())
-        return;
-    ++g_tick;
-    veh_tick();
-    player_tick();
+/* the answer of everything else to the last game_tick() */
+static void world(void) {
     weapons_tick();
     fighters_hits();
     men_tick();
@@ -119,10 +114,28 @@ void game_tick(void) {
         crater_tick();
     fx_tick();
     rules_tick();
-    aim_tick();
-    camera_tick(was_dead && !pl_dead);
     if (!(g_tick & 1))
         sound_tick();
+}
+
+/* What does not need the stick comes first, so that the stick can be read
+   as late as possible before the picture (hw_wait_input) */
+void game_world(void) {
+    if (paused)
+        return;
+    if (g_tick)
+        world();
+    ++g_tick;
+    veh_tick();
+}
+
+void game_tick(void) {
+    u8 was_dead = pl_dead;
+    if (keys())
+        return;
+    player_tick();
+    aim_tick();
+    camera_tick(was_dead && !pl_dead);
 }
 
 void game_draw(void) {
@@ -150,7 +163,8 @@ void game_draw(void) {
     fx_draw();
     proj_draw();
     player_draw();
-    if ((g_tick & 1) && !g_busy && (!in_late || (g_tick & 2)))
+    /* not after the units' turn in game_world(), which had an even g_tick */
+    if (!(g_tick & 1) && !g_busy && (!in_late || (g_tick & 2)))
         hud_draw();
     g_busy = 0;
     view_flip();

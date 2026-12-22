@@ -287,10 +287,11 @@ def main():
         if wrong:
             sys.exit("vicedrive: " + wrong)
         player = Player(vice, lab, a.simstate, a.input, a.profile)
-        costs, skipped = [], 0
+        costs, lags, shown, skipped = [], [], [], 0
         waits = (lab["_hw_wait_flip"], lab["flip_free"])
+        early = [lab[n] for n in ("_game_world", "_hw_wait_input") if n in lab] if a.profile else []
         if a.profile:
-            for w in waits:
+            for w in waits + tuple(early):
                 vice.breakpoint(w)
 
         def clock():
@@ -300,7 +301,17 @@ def main():
                 n += 1                              # its interrupt is still to come
             return n, r["LIN"] * LINE + r["CYC"]
 
+        def since(start, end):
+            # frame_count steps in the interrupt of line 252 (irq.s)
+            rel = [(p - 252 * LINE - 10) % FRAME for _f, p in (start, end)]
+            return ((end[0] - start[0]) % 256) * FRAME + rel[1] - rel[0]
+
         for t in range(a.ticks):
+            marks = []
+            for w in early:                         # the world's part, then the wait for the input
+                if vice.run() != w:
+                    sys.exit("vicedrive: lost the tick %d at $%04x" % (t, vice.pc))
+                marks.append(clock())
             if vice.run() != lab["tick_input_done"]:
                 sys.exit("vicedrive: lost the tick %d at $%04x" % (t, vice.pc))
             player.feed(t)
@@ -315,10 +326,18 @@ def main():
                 sys.exit("vicedrive: lost the tick %d at $%04x" % (t, vice.pc))
             skipped += vice.read(lab["_in_late"], 1)[0] == 2
             if a.profile:
-                # frame_count steps in the interrupt of line 252 (irq.s)
                 end = clock()
-                rel = [(p - 252 * LINE - 10) % FRAME for _f, p in (start, end)]
-                costs.append(((end[0] - start[0]) % 256) * FRAME + rel[1] - rel[0] - waited)
+                costs.append(since(start, end) - waited + (since(*marks) if marks else 0))
+                if vice.read(lab["_in_late"], 1)[0] != 2:
+                    # the picture shows from the end of a frame: this one's, or when it is due
+                    n = (end[0] + 1) % 256 if vice.read(lab["_flip_req"], 1)[0] else end[0]
+                    due = vice.read(lab["flip_due"], 1)[0]
+                    if (due - n) % 256 < 128:
+                        n = due
+                    shown.append(n)
+                    if not marks:                   # the stick as it was at the end of the last frame
+                        start = start[0], 252 * LINE + 10
+                    lags.append(since(start, (n, 252 * LINE + 10)))
             if a.every and ((t + 1) % a.every == 0 or over):
                 data = b"".join(vice.read(lab["_" + n], size) for n, size in sim)
                 print("%d %08x %08x" % (t + 1, zlib.crc32(data), zlib.crc32(picture(vice))))
@@ -328,6 +347,9 @@ def main():
             print("cycles per tick: average %d, worst %d (%.0f%% of 39312), late ticks %d, pictures left out %d, lost frames %d" % (
                 sum(costs) / len(costs), max(costs), max(costs) / 393.12,
                 vice.read(lab["_late_ticks"], 1)[0], skipped, vice.read(lab["_lost_frames"], 1)[0]))
+            print("from the stick to the picture: average %.1f ms, longest %.1f; not on the screen for 2 frames: %d of %d pictures" % (
+                sum(lags) / len(lags) / 985.248, max(lags) / 985.248,
+                sum((b - a) % 256 != 2 for a, b in zip(shown, shown[1:])), len(shown)))
             worst = sorted(range(len(costs)), key=lambda i: -costs[i])[:10]
             print("the most expensive ticks: " + ", ".join("%d: %d" % (i + 1, costs[i]) for i in sorted(worst)))
         if a.screen:

@@ -62,7 +62,7 @@ def main():
     cams = cameras(m)[part::parts]
     try:
         vice.load_mission(lab, os.path.abspath(prg), mission)
-        vice.breakpoint(lab["tick_input_done"])
+        vice.breakpoint(lab["_game_world"])     # a tick begins, at the start of a frame if in time
         vice.run()
         vice.breakpoint(lab["_view_draw"])
         font = np.unpackbits(np.frombuffer(vice.read(0xF800, 512), np.uint8)).reshape(64, 8, 8)

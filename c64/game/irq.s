@@ -29,6 +29,7 @@
         .setcpu "6502"
         .export _hw_init, _hw_sync, _hw_wait_tick, _tick_input, tick_input_done
         .export _late_ticks, _lost_frames, _hw_wait_flip, flip_free, frame_count
+        .export _hw_wait_input, input_need, hw_drawn
         .export last_frame, flip_due, _in_late
         .export _pend, _flip_req, _view_on
         .exportzp _in_bits, _in_presses, _in_keys
@@ -40,6 +41,8 @@ GAP_START   = 215
 HUD_TOP     = 227
 MODE_INVALID = $78              ; ECM, BMM, DEN, 25 rows
 MODE_VALID   = $18
+FRAME4      = 78                ; a frame in 4 raster lines
+SPARE       = 24                ; the picture is ready that much before it is due
 SYNC_OFS    = 10                ; tuned in KOPS64: maps the timer to a delay
 R2_FIX      = 2
 
@@ -87,6 +90,8 @@ _late_ticks: .res 1
 _lost_frames: .res 1
 _in_late:    .res 1
 irq_late:    .res 1
+input_need:  .res 1             ; from the input to the picture, in 4 raster lines
+input_at:    .res 1             ; when it was read
 
 .segment "CODE"
 
@@ -527,6 +532,8 @@ irq_exit:
 .proc _hw_sync
         lda frame_count
         sta last_frame
+        lda #2*FRAME4           ; no waiting before the first measurements
+        sta input_need
         lda #0
         sta _late_ticks
         sta _lost_frames
@@ -584,11 +591,95 @@ _hw_wait_flip:
 flip_free:
         rts
 
+; void hw_wait_input(void): waits until the time left in the tick is what
+; flying and drawing took lately, and a little more
+.proc _hw_wait_input
+        lda #2*FRAME4-SPARE
+        sec
+        sbc input_need
+        bcs :+
+        lda #0
+:       sta input_at
+@loop:  jsr tick_time
+        cmp input_at
+        bcc @loop
+        sbc #SPARE              ; carry is set
+        bcc :+
+        cmp input_at            ; will this tick be late? Then it saves work
+        bcc :+                  ; that only shows (in_late)
+        lda irq_late
+        bne :+
+        inc irq_late
+:       jsr tick_time
+        sta input_at
+        rts
+.endproc
+
+; the picture is ready (view_flip): how long did it take since the input?
+.proc hw_drawn
+        jsr tick_time
+        sec
+        sbc input_at
+        bcs :+
+        adc #FRAME4             ; read just before frame_count stepped
+        sec
+:       sbc input_need
+        bcs @more
+        lsr a                   ; less: forgets an eighth of the difference
+        lsr a
+        lsr a
+        ora #$E0                ; still negative
+        sec
+@more:  adc input_need          ; rounded up
+        sta input_need
+        rts
+.endproc
+
+; A = the time since the tick was due, in 4 raster lines; 255 for 3 frames
+; or more. For a few cycles at the end of a frame it can be a frame less.
+.proc tick_time
+        lda frame_count
+        sec
+        sbc last_frame
+        cmp #3
+        bcs @far
+        tax
+        lda $D011
+        asl a
+        lda $D012
+        bcs @low                ; lines 256-311
+        cmp #BOTTOM_LINE
+        bcs @zero               ; 252-255
+        adc #312-BOTTOM_LINE
+        ror a
+        lsr a
+        adc frames4,x
+        rts
+@low:   adc #3                  ; and the carry
+        lsr a
+        lsr a
+        .byte $2C
+@zero:  lda #0
+        clc
+        adc frames4,x
+        rts
+@far:   lda #255
+        rts
+frames4: .byte 0, FRAME4, 2*FRAME4
+.endproc
+
 ; void tick_input(void): the only place where input enters the game.
+; The stick as it is now; fire as counted at 50 Hz, for the contacts' bounce.
 ; tools/vicedrive.py stops at tick_input_done and writes in_*.
 .proc _tick_input
         sei
+        lda $DC00
+        eor #$FF
+        and #$0F
+        sta _in_bits
         lda irq_joy
+        and #$10
+        ora _in_bits
         sta _in_bits
         lda irq_presses
         sta _in_presses

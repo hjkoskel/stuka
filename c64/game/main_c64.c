@@ -29,6 +29,8 @@ int main(void) {
         hw_sync();
         do {
             hw_wait_tick();
+            game_world();
+            hw_wait_input();
             tick_input();
             game_tick();
             game_draw();

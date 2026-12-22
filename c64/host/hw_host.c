@@ -55,6 +55,7 @@ u8 hw_init(void) {
 void hw_sync(void) { late_ticks = 0; }
 
 void hw_wait_flip(void) { }
+void hw_wait_input(void) { }
 void hw_wait_tick(void) { disp_advance(2UL * 312 * 63); }
 
 void tick_input(void) {

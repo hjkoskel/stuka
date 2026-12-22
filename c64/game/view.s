@@ -17,7 +17,7 @@
         .import _trans_n, _trans_lo, _trans_hi, _trans_21, _trans_22, _trans_23
         .import _pend, _at_map, _at_row_lo, _at_row_hi
         .importzp _flip_req
-        .import last_frame, flip_due
+        .import last_frame, flip_due, hw_drawn
 
 MF       = $A000
 SCREEN_A = $C000
@@ -552,7 +552,7 @@ cl_out:   ldx cnt
         sta flip_due
         lda #1
         sta _flip_req
-        rts
+        jmp hw_drawn
 .endproc
 
 ; void hud_num(void): hud_value at offset hud_at, blanks before it

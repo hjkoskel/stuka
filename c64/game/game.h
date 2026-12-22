@@ -21,7 +21,8 @@ extern u8 g_busy;               /* a costly tick: the HUD and new pictures of ve
 
 void game_show(void);           /* after it: the first picture */
 void game_init(void);
-void game_tick(void);           /* does nothing in a pause */
+void game_world(void);          /* all but the player; neither does anything in a pause */
+void game_tick(void);
 void game_draw(void);
 
 /* the options (menu.c), for the whole game; 0: as it comes */

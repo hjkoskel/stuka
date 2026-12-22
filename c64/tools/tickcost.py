@@ -13,7 +13,7 @@ import vicedrive as vd  # noqa: E402
 NAMES = """player_tick flight_step flight_forces flight_contacts arms_tick weapons_tick proj_step ground_hit_at
 unit_at unit_near unit_hit unit_damage units_blast bomb_impact blast blast_tick crater_add crater_tick crater_col fx_tick
 fx_boom veh_tick veh_draw fx_dust dust_draw proj_new flight_load sfx_at camera_tick sound_tick view_draw view_fade fx_draw ov_begin ov_smoke proj_draw ov_dot
-player_draw hud_draw hud_puts hud_num near_dist game_tick game_draw
+player_draw hud_draw hud_puts hud_num near_dist game_world game_tick game_draw hw_wait_input
 place render compose stamp think follow ov_alloc veh_test hw_wait_flip""".split()
 
 rec, first, last = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
@@ -49,9 +49,8 @@ try:
         v.breakpoint(a)
     rets, ticks = set(), []
     for t in range(first - 1, last):
-        while v.run() != lab["tick_input_done"]:
+        while v.run() != lab["_game_world"]:
             pass
-        player.feed(t)
         stack, own, calls = [["(rest)", 0, 0xFFFF]], {}, {}
         mark = now(v.registers())
         while True:
@@ -62,6 +61,9 @@ try:
             mark = n
             if pc == lab["_hw_wait_tick"]:
                 break
+            if pc == lab["tick_input_done"]:
+                player.feed(t)
+                continue
             while len(stack) > 1 and r["SP"] > stack[-1][1]:
                 stack.pop()
             if pc in at:
@@ -73,6 +75,7 @@ try:
                 stack.append([at[pc], r["SP"], back])
                 calls[at[pc]] = calls.get(at[pc], 0) + 1
         own.pop("hw_wait_flip", 0)      # waiting is not work
+        own.pop("hw_wait_input", 0)
         ticks.append((sum(own.values()), t + 1, own, calls))
     mean = {}
     for _total, _t, own, _calls in ticks:

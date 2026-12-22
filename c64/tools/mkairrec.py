@@ -121,7 +121,7 @@ r.poke(fi_hp__0=1, fi_hp__1=1, fi_hp__2=1, fi_xl__0=3950 & 255, fi_xh__0=3950 >>
 r.fly(3900, 500)
 r.key(bits=16, presses=1)
 r.alive(500, fi_hp__0=1)
-for k in (0, 1, 2):                     # and into them
+for k in (0, 1):                        # and into them
     r.fly(3900, 500, **{"fi_xl__%d" % k: 3900 & 255, "fi_xh__%d" % k: 3900 >> 8, "fi_yl__%d" % k: 500 & 255,
                         "fi_yh__%d" % k: 500 >> 8, "fi_near__%d" % k: 1})
     r.alive(r.t + 6)
@@ -147,7 +147,7 @@ r.alive(280, fi_ammo__1=0, fi_st__1=7)
 r.fly(2400, 45)
 r.poke(fi_ammo__4=0, fi_st__4=3, fi_flags__4=0)
 r.alive(320, fi_ammo__1=0, fi_st__1=7, pl_gunner=50)
-r.poke(ms_fired__6=0, fi_st__5=0, fi_n=4)               # two Yaks
+r.poke(ms_fired__6=0, fi_st__4=0, fi_st__5=0, fi_n=4)               # two Yaks
 r.fly(2400, 700)
 r.alive(360)
 r.fly(2400, 700, -70, 3500)

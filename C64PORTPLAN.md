@@ -494,7 +494,8 @@ on the host.
 - The simulation is deterministic, and that is what the tests rely on.
   **The game itself has no replays, no recording and no demo mode.**
 - All simulation input passes through one place. Once per tick,
-  `tick_input` (in `irq.s`, ends at the label `tick_input_done`) copies the IRQ's latched input
+  `tick_input` (in `irq.s`, ends at the label `tick_input_done`) copies the stick as it is
+  at that moment (§37) and the IRQ's latched fire button and keys
   into `in_bits` (stick and fire) and `in_presses` (fire presses since the
   last tick, 0–2, for the double tap, §11.1). Nothing else in the
   simulation reads the hardware.
@@ -1191,7 +1192,7 @@ starts.
 | 72 rotations of the player, variants with brakes and bombs | 32 headings × upright/inverted; brakes and bombs not drawn on the sprite |
 | Pixel-exact terrain collision through a material table | Column heights per MC pixel; structures by hit boxes |
 | Craters at pixel precision | MC-pixel stamps, coarser when the pools run out |
-| Clouds at two parallax speeds, far parallax hills | Clouds at 1× only. Hills are a later item (a pre-shifted char band) |
+| Clouds at two parallax speeds, far parallax hills | Clouds at 1× only. No hills: speed comes first (§36) |
 | Up to 256 units, 160 soldiers, 512 projectiles, 600 effects, 16 fighters | 64, 48, 32, 24, 6 (§6) |
 | Sampled sounds, mixed in stereo | SID, 3 voices, mono |
 | Music from recordings and MIDI renders | 3-voice SID arrangements |
@@ -2224,3 +2225,71 @@ mission has more than 380.
 
 **Speed.** In `m7escort` six fighters are now in the air at once for longer, close to
 the player: 10 lost frames in 28 s (0 before), 30.4 k cycles per tick on average.
+
+---
+
+## 36. Distant hills: rejected
+
+**Decided by the author (23 December 2026): no hills.** Speed and low latency matter more in
+this game. The design stays here only as a record of why: it would have cost up to 4 %
+of a tick, and more lost pictures in crowded scenes.
+
+The PC draws two layers of hills behind the terrain. Here it is one, from the raster
+colours instead of the "pre-shifted char band" that the parity table had in mind.
+
+- **Body.** `$D021` becomes the hills' colour 4 px above the band's top (one more entry in
+  the table of the sky's colours). It shows wherever the terrain has sky pixels, so it
+  fits around trees and buildings, and rivers get that colour, too.
+- **Ridge.** Up to 3 character rows above the band's top, where there is only sky. Up to
+  12 glyphs, in the codes of the clouds (120-134): clouds and ground are at least
+  184 px apart, the view is 160 high. The glyphs are swapped in between.
+- **Colour.** In the ridge's rows `$D022` is the hills' colour, below them the soil's
+  again. So any colour is possible: 14 by day and in winter, 4 at dawn and dusk. With the
+  terrain's own light colour runways, trucks and walls would vanish in the hills.
+- **Parallax.** The ridge's rows have their own `$D016`: the splits write it, too. The
+  hills move at 1/4 of the speed, as on the PC. The lowest 4 lines of the ridge are
+  solid, so the change back is not visible.
+- **Rounds and bombs** in these rows need the difference of the two scrolls added to
+  their x, and never the role 1 (`ov_dot`). Smoke may cross the ridge.
+- **Estimates.** 0.5-0.6 KB of the 1.2 KB that is left; 1-1.5 k cycles in ticks that
+  redraw the ridge, few in level flight.
+- To do as well: `viewref.py` and `check-view`, the host's references, `pale_y` (light
+  rounds before the hills), the practice range (184 px: a ridge of 2 rows).
+
+---
+
+## 37. Less lag between the stick and the picture (done)
+
+Until now a tick read the stick first, then moved everything, drew, and waited for its
+time: every picture was at least 40 ms older than the stick. Now a tick is
+
+1. `game_world()`: weapons, soldiers, guns, fighters, vehicles, rules, sound. They answer
+   to where the Stuka was in the last tick. It is the same order as before, begun at
+   another point; only the camera moves before the world now, not after it.
+2. `hw_wait_input()` waits until the time left is what steps 3 and 4 took lately
+   (`input_need`: grows at once, shrinks by an eighth of the difference) and 24 x 4 raster
+   lines more.
+3. `tick_input()` reads the stick's directions from the port. Fire stays with the 50 Hz
+   interrupt, so that a bouncing contact is not two presses. `game_tick()`: the player,
+   the aiming mark, the camera.
+4. `game_draw()`.
+
+If step 2 finds that the tick will be late, `in_late` saves drawing in this tick already,
+not only in the next one. The HUD changed from odd to even ticks: as before it is not
+drawn after the world's more expensive turn.
+
+| `make profile`, 25 scenes | Before | Now |
+|---|---|---|
+| From the stick to the picture, average | 46.8 ms | 30.0 ms |
+| - quiet flight (`m7bf`, `m7home`) | 40 ms | 22-23 ms |
+| - the most crowded place (`m5dense`) | 63 ms | 39 ms |
+| Pictures not on the screen for exactly 2 frames | 856 of 8 400 | 837 |
+| Late ticks | 1 285 | 1 223 |
+| Lost frames | 174 | 172 |
+
+Cost: 169 B, about 200 cycles per tick. The wait for the next tick (0-40 ms after the
+stick moves) comes on top, before and now.
+
+`make profile` prints the lag and the uneven pictures. A tick begins at `_game_world` for
+the tools. The host program stops if `fi_n` is not the number of fighters; that found two
+recordings (`m7home`, `m7leave`) whose pokes no longer fitted.

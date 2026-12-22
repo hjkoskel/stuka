@@ -185,6 +185,7 @@
 ! 310 fi_st+1 7
 ! 310 pl_gunner 50
 ! 320 ms_fired+6 0
+! 320 fi_st+4 0
 ! 320 fi_st+5 0
 ! 320 fi_n 4
 ! 320 fl_x 2400
