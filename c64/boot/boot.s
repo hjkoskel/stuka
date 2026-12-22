@@ -10,7 +10,8 @@
 ;
 ; Memory: this at $0801, until the game comes; the picture on its way at $4000,
 ; shown from $C000 (colours) and $E000 (bitmap); the menu's second part with
-; the music at $C800; what loads the game at $C400.
+; the music at $C800; what loads the game at $C400. The game's file ends below
+; $9D00, where the menu's third part goes (cfg/stuka64.cfg).
 
         .setcpu "6502"
         .export __LOADADDR__: absolute = 1
@@ -193,13 +194,20 @@ menu2_name: .byte "menu2", 0
 @menu:  lda #<menu_name
         ldx #>menu_name
         jsr _disk_load
-        beq @go
+        beq @menu3
         lda #2                  ; a red border: is the disk there?
         sta $D020
         bne @menu
 @bad:   lda #2
         sta $D020
         bne @game
+@menu3: lda #<menu3_name
+        ldx #>menu3_name
+        jsr _disk_load
+        beq @go
+        lda #2
+        sta $D020
+        bne @menu3
 @go:    sei                     ; the game goes on where this ends
         ldx #0
         stx $D01A
@@ -215,9 +223,6 @@ menu2_name: .byte "menu2", 0
         sta $01
         lda _disk_device
         sta $BA
-        lda #3                  ; crt0 prints a character: on the screen
-        sta $9A
-        stx $D8
         jmp GAME
 .endproc
 
@@ -261,3 +266,4 @@ part:   .byte 0
 at:     .byte 0
 game_name: .byte "game", 0
 menu_name: .byte "menu", 0
+menu3_name: .byte "menu3", 0

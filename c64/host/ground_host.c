@@ -4,13 +4,47 @@
  * Licensed under the GNU GPL version 3 or later; see COPYING.
  */
 
-/* ground_host.c -- the reference of game/ground.s and of the contact test
- * in game/flight.s */
+/* ground_host.c -- the reference of game/ground.s, of ground_start() and
+ * ground_slope() in game/setup.s and of the contact test in game/flight.s */
 
 #include "../game/display.h"
 #include "../game/flight64.h"
 #include "../game/ground.h"
 #include "../game/mission64.h"
+
+u16 world_w;
+s16 band_y;
+u16 at_map, at_chars, at_flags;
+u8 at_height_lo[4], at_height_hi[4];
+u8 at_row_lo[16], at_row_hi[16];
+u8 band_rows;
+
+void ground_start(void) {
+    u8 i, n = M8(MF_NCOLS);
+    u16 a;
+    world_w = M16(MF_WIDTH) << 3;
+    band_y = M8(MF_BAND_TOP) << 3;
+    band_rows = M8(MF_BAND_ROWS);
+    at_map = MISSION_AT + M16(MF_MAP);
+    at_chars = FIELD_CHR;       /* the shown ones: craters change them */
+    at_flags = MISSION_AT + M16(MF_FLAGS);
+    a = MISSION_AT + M16(MF_HEIGHTS);
+    for (i = 0; i < 4; ++i) {
+        at_height_lo[i] = (u8)a;
+        at_height_hi[i] = (u8)(a >> 8);
+        a += n;
+    }
+    a = MISSION_AT + M16(MF_COLS);
+    for (i = 0; i < 16; ++i) {
+        at_row_lo[i] = (u8)a;
+        at_row_hi[i] = (u8)(a >> 8);
+        a += n;
+    }
+}
+
+s8 ground_slope(s16 x) {
+    return (s8)(ground_y(x + 4) - ground_y(x - 4));
+}
 
 #undef M8
 #define M8(a) (mission_mem[(a) - MISSION_AT])

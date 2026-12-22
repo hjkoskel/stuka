@@ -27,7 +27,7 @@
         .import _proj_new, _pr_pen, _pr_life, _pr_crutch, _pr_cdx, _pr_cdy
         .import _bomb_mass, _contact_x, _contact_y, _gun_damage, _gun_pen
         .import _gun_life, _gun_cool, _gun_use, _gun_speed
-        .import _m_sin, _m_cos, _mul16_8, _rng, divide, umul8, pusha, pushax
+        .import _m_sin, _m_cos, _mul16_8, _rng, divide, umul8
         .importzp _in_bits, _in_keys, _in_presses, _view_x, _view_y
         .importzp _m_a, _m_b, _m_ang, _g_x, _g_y, plo
         .importzp _pn_x, _pn_y, _pn_vx, _pn_vy, _pn_kind
@@ -309,14 +309,14 @@ hundreds:
 ; void player_start(void)
 .proc _player_start
         lda START_X+1
-        and #$7F
-        tax
-        lda START_X
-        jsr pushax
-        lda START_X+1
         asl a
         lda #0
         rol a
+        tay                     ; facing left
+        lda START_X+1
+        and #$7F
+        tax
+        lda START_X
         jsr _flight_on_ground
         lda _fd+D_AIRFRAME
         asl a
@@ -975,7 +975,7 @@ three:  lda stress
         sta reload
         jsr _flight_load
 :       pla
-        jsr pusha
+        tax                     ; the stick: up or down
         lda _in_bits
         and #IN_UP
         sta tmp

@@ -3,27 +3,24 @@
 ; Copyright (C) 2026  Stuka authors
 ; Licensed under the GNU GPL version 3 or later; see COPYING.
 ;
-; himem.s -- fills the RAM under the KERNAL at the start: explosion frames
-; ($F000), the panel's font ($F800) and the code of HICODE1 and HICODE2.
-; Their load images lie where the BSS and the C stack are later, so this
-; is a constructor: it runs before crt0 clears the BSS. Writes go to RAM
-; also while the ROM is banked in. HICODE only runs after hw_init().
+; himem.s -- fills the RAM under the KERNAL at the start: the panel's font
+; ($F800) and the code of HICODE1 and HICODE2. Their load images lie where the
+; BSS is later, so start.s calls this before it clears the BSS. Writes go to
+; RAM also while the ROM is banked in. HICODE only runs after hw_init().
 
         .setcpu "6502"
-        .import __FXGFX_LOAD__, __FXGFX_RUN__, __FXGFX_SIZE__
+        .export himem_copy
         .import __HICODE1_LOAD__, __HICODE1_RUN__, __HICODE1_SIZE__
         .import __FONT_LOAD__, __FONT_RUN__, __FONT_SIZE__
         .import __HICODE2_LOAD__, __HICODE2_RUN__, __HICODE2_SIZE__
         .importzp ptr1, ptr2
-        .constructor himem_copy
 
 .segment "ONCE"
 
 .macro PIECE from, to, size
         .word from, to, size
 .endmacro
-pieces: PIECE __FXGFX_LOAD__, __FXGFX_RUN__, __FXGFX_SIZE__
-        PIECE __HICODE1_LOAD__, __HICODE1_RUN__, __HICODE1_SIZE__
+pieces: PIECE __HICODE1_LOAD__, __HICODE1_RUN__, __HICODE1_SIZE__
         PIECE __FONT_LOAD__, __FONT_RUN__, __FONT_SIZE__
         PIECE __HICODE2_LOAD__, __HICODE2_RUN__, __HICODE2_SIZE__
 END     = * - pieces

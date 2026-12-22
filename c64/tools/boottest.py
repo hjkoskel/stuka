@@ -81,12 +81,15 @@ def way(fast):
         if bytes(there) != prg:
             k = next(i for i in range(len(prg)) if there[i] != prg[i])
             fail("the game differs at $%04x" % (0x0801 + k))
-        menu = open(where + "/stuka64.prg.menu", "rb").read()
-        if ram(v, 0xA000, len(menu)) != menu:
-            fail("the menu is not there")
+        for part, at in ((".menu", 0xA000), (".menu2", 0xC800), (".menu3", 0x9D00)):
+            menu = open(where + "/stuka64.prg" + part, "rb").read()
+            if part != ".menu2" and ram(v, at, len(menu)) != menu:      # 2: the music's variables
+                fail("stuka64%s is not there" % part)
         now = v.read(NOW, 1)
         v.breakpoint(game["_menu_main"])
         go(v, game["_menu_main"])
+        if ram(v, 0x9D00, len(menu)) != menu:
+            fail("the start of the game overwrites stuka64.menu3")
         t.append(seconds(v))
         if v.read(game["_menu_there"], 1) != b"\0" or v.read(game["_disk_fast"], 1)[0] != fast:
             fail("the menu begins wrong")

@@ -97,7 +97,7 @@ def main():
         if name in ("stuka64", "game", "pic"):
             disk.file(name, open(path, "rb").read(), disk.order[::-1])
     size = {f: (os.path.getsize(f) + 253) // 254 for f, _n in files}
-    for path, name in sorted((f for f in files if f[1] not in ("stuka64", "game", "pic")), key=lambda f: (f[1] not in ("menu", "menu2", "start"), -size[f[0]])):
+    for path, name in sorted((f for f in files if f[1] not in ("stuka64", "game", "pic")), key=lambda f: (f[1] not in ("menu", "menu2", "menu3", "start"), -size[f[0]])):
         disk.file(name, open(path, "rb").read())
     disk.entries.sort(key=lambda e: [n for _f, n in files].index(e[0]))
     numbers = {}

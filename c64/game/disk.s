@@ -12,11 +12,11 @@
         .setcpu "6502"
         .export _flow_menu, _flow_load, flow_ready, _load_mission, _load_aircraft, _load_plane
         .export _aircraft_at_hand, _fighters_load, flow_split
-        .export _menu_there
+        .export _menu_there, clear_to
         .import _disk_load, _music_on, raw
         .import _hw_init, _fd, _menu_main
         .import __START_SIZE__
-        .import __BSS_RUN__, __BSS_SIZE__
+        .import __BSS_RUN__
         .import unpack
         .importzp ptr1, ptr2, tmp1, tmp2, unp_src, unp_dst
 
@@ -36,6 +36,7 @@ _load_plane:    .byte 0         ; the same as a number
 _aircraft_at_hand: .byte $FF    ; its number, or $FF
 menu_name: .byte "menu", 0
 menu2_name: .byte "menu2", 0
+menu3_name: .byte "menu3", 0
 _menu_there: .byte 0            ; 1: boot.s has loaded it
 start_name: .byte "start", 0
 set_name: .byte "s1", 0
@@ -75,6 +76,10 @@ no_music:
         bne @bad
         lda #<menu2_name
         ldx #>menu2_name
+        jsr _disk_load
+        bne @bad
+        lda #<menu3_name        ; over the flight's arrays (cfg/stuka64.cfg)
+        ldx #>menu3_name
         jsr _disk_load
         beq @here
 @bad:   lda #2                  ; a red border: is the disk there?
@@ -203,28 +208,30 @@ flow_ready:
         inx
         cpx #$FB
         bne @zp
-        lda #<__BSS_RUN__
-        sta ptr1
-        lda #>__BSS_RUN__
-        sta ptr1+1
-        ldx #>__BSS_SIZE__
-        ldy #0
-        tya
-@page:  sta (ptr1),y
-        iny
-        bne @page
-        inc ptr1+1
-        dex
-        bne @page
-@rest:  cpy #<__BSS_SIZE__
-        beq @done
-        sta (ptr1),y
-        iny
-        bne @rest
-@done:  jsr _hw_init
+        lda #>WINDOW            ; and the C stack, which is empty now
+        jsr clear_to
+        jsr _hw_init
         lda #0
         tax
         rts
+
+; clears the memory from the BSS up to page A
+.proc clear_to
+        sta tmp1
+        lda #>__BSS_RUN__
+        sta ptr1+1
+        ldy #<__BSS_RUN__
+        lda #0
+        sta ptr1
+@byte:  sta (ptr1),y
+        iny
+        bne @byte
+        inc ptr1+1
+        ldx ptr1+1
+        cpx tmp1
+        bne @byte
+        rts
+.endproc
 
 ; void fighters_load(void): the start-up code is done, now the enemies'
 ; pictures can have its memory

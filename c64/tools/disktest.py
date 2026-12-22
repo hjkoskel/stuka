@@ -18,7 +18,8 @@ disk, prg, labels, simstate = sys.argv[1:5]
 pictures = sys.argv[5] if len(sys.argv) > 5 else None
 lab, sim = vd.load_labels(labels), vd.load_simstate(simstate)
 build = os.path.dirname(prg)
-STACK = 0x9FC0               # cfg/stuka64.cfg
+LIB_END = 0x9D00 + os.path.getsize(prg + ".menu3")       # below it: the C stack
+STACK = 64                   # so much of it is only the stack's (cfg/stuka64.cfg)
 UP, DOWN, LEFT, RIGHT, FIRE = 1, 2, 4, 8, 16
 STOPS = {lab[n]: n for n in ("_flow_menu", "_menu_main", "_flow_load", "flow_ready", "tick_input_done", "_hw_wait_tick")}
 copies = tempfile.TemporaryDirectory()
@@ -59,11 +60,26 @@ def shot(name):
         v.screenshot("%s/disk-%s.png" % (pictures, name))
 
 
+deepest = 0
+
+
+def stack(at):
+    """how deep the C stack gets in the menu: the start of a mission clears it"""
+    global deepest
+    if at == "_menu_main":
+        v.write(LIB_END, b"\x55" * (vd.struct.unpack("<H", v.read(2, 2))[0] - LIB_END))
+    elif at == "_flow_load":
+        deepest = max(deepest, len(v.read(LIB_END, 0xA000 - LIB_END).lstrip(b"\x55")))
+        if deepest > STACK:
+            fail("the C stack is %d bytes deep" % deepest)
+
+
 def go(*names):
     """on to one of these stops"""
     for _ in range(2000):
         try:
             at = STOPS[v.run()]
+            stack(at)
         except TimeoutError:
             v.request(0x81)             # stops it
             r = v.registers()
@@ -201,10 +217,9 @@ try:
     for addr in STOPS:
         v.breakpoint(addr)
     go("_flow_menu")
-    sp = vd.struct.unpack("<H", v.read(2, 2))[0]
-    v.write(STACK, b"\x55" * (sp - STACK))
     go("_menu_main")
-    if v.read(0xA000, 1024) != open(prg + ".menu", "rb").read(1024):
+    lib = open(prg + ".menu3", "rb").read()
+    if v.read(0xA000, 1024) != open(prg + ".menu", "rb").read(1024) or v.read(0x9D00, len(lib)) != lib:
         fail("the menu is not as in the file")
     expect("STUKA64", "CAMPAIGN", "HOW TO FLY")
     if v.read(lab["_disk_fast"], 1) != b"\1":
@@ -301,8 +316,7 @@ try:
     loaded("4-00", v.read(lab["_load_plane"], 1)[0])
     fly("4-00", v.read(lab["_load_plane"], 1)[0], "test/m7escort.rec", 100)
     log("mission 4-00: the enemies' pictures are there, 100 ticks as on the host")
-    used = v.read(STACK, 0xA000 - STACK).lstrip(b"\x55")
-    log("the C stack was %d bytes deep at most" % len(used))
+    log("the C stack was %d bytes deep at most" % deepest)
     print(results)
     v.quit()
 

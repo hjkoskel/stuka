@@ -41,6 +41,7 @@ extern u16 fl_blackout;         /* 0-256 */
 extern u8 fl_ud;                /* belly up relative to the angle */
 extern u8 fl_brakes, fl_ground, fl_stalled, fl_roll;
 
+/* these two only from assembly: parameters in AX and Y, in X and A */
 void flight_on_ground(s16 x, u8 facing_left);
 /* only on the host so far: for tests */
 void flight_in_air(s16 x, s16 y, u16 ang, u16 speed);

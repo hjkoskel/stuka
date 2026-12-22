@@ -636,7 +636,7 @@ def main():
     our_words(d, sys.argv[1].split("/")[-1].rsplit(".", 1)[0])
     px, heights, struct_cells = terrain_pixels(d)
     px2 = terrain_pixels(d, "wrecked")[0]
-    # game/effects64.c hangs the flag's sprites on the pole beyond the home runway
+    # game/setup.s hangs the flag's sprites on the pole beyond the home runway
     pole = d["home_x1"] + 9
     rows = np.nonzero(d["solid"][:, pole])[0]
     if len(rows) != 30 or abs(rows[0] + STRIP_TOP - (int(heights.reshape(-1)[pole // 2]) - 29)) > 1:

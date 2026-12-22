@@ -46,7 +46,7 @@ extern s16 pr_cdx, pr_cdy;
 #define MAX_HITS 8
 extern u8 hit_n, hit_i[MAX_HITS], hit_what[MAX_HITS];
 void proj_step(void);           /* moves all; the hits stay for the caller */
-u8   __fastcall__ plane_hit(u8 i);      /* aa64.c: is projectile i, within 16 px, in the aircraft? */
+u8   __fastcall__ plane_hit(u8 i);      /* aa.s: is projectile i, within 16 px, in the aircraft? */
 
 /* a new projectile at pn_x, pn_y with speed pn_vx, pn_vy */
 extern s16 pn_x, pn_y, pn_vx, pn_vy;

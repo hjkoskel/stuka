@@ -15,7 +15,7 @@
 N       = 8
 PUFFS   = 8
 
-.segment "BSS"
+.segment "PAGE2"
 xl:     .res N
 xh:     .res N
 yl:     .res N

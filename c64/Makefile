@@ -20,11 +20,10 @@ STRICT  = sh tools/strict.sh
 B       = build
 
 # shared by the C64 and the host: strict C89
-SHARED  = game/game.c game/menu.c game/font.c game/view.c game/ground.c \
-          game/effects64.c game/aa64.c \
+SHARED  = game/game.c game/menu.c game/font.c \
           data/tables.c data/fxgfx.c
 C64_C   = $(SHARED) game/main_c64.c
-C64_S   = game/irq.s game/view.s game/disk.s game/load.s game/drive.s game/text.s game/music.s data/tunes.s game/unpack.s game/rules.s game/strip.s game/math.s game/ground.s game/flight.s game/sprites64.s \
+C64_S   = game/start.s game/setup.s game/irq.s game/view.s game/disk.s game/load.s game/drive.s game/text.s game/music.s data/tunes.s game/unpack.s game/rules.s game/strip.s game/math.s game/ground.s game/flight.s game/sprites64.s \
           game/overlay.s game/proj.s game/crater.s game/sfx.s game/units.s game/dust.s game/effects.s game/vehicles.s game/camera.s game/aim.s game/himem.s game/men.s game/aa.s game/impact.s game/fighters.s game/player.s game/hud.s game/sound.s
 # the C references of the assembly
 MODEL_HOST = host/math_host.c host/ground_host.c host/flight_host.c
@@ -105,8 +104,8 @@ PC_LIB = $(filter-out ../src/main.c ../src/plat_raylib.c,$(wildcard ../src/*.c))
 $(B)/feel_pc: host/feel_pc.c host/feel.h $(PC_LIB)
 	@mkdir -p $(B)
 	$(CC) -std=c89 -O2 -w -DSTUKA_VERSION='"c64"' -o $@ $< $(PC_LIB) $(shell pkg-config --libs raylib) -lm
-$(B)/feel_c64: host/feel_c64.c host/feel.h game/ground.c $(MODEL_HOST) $(HDR) data/tables.c
-	$(CC) $(CFLAGS_HOST) -o $@ host/feel_c64.c game/ground.c $(MODEL_HOST) data/tables.c
+$(B)/feel_c64: host/feel_c64.c host/feel.h $(MODEL_HOST) $(HDR) data/tables.c
+	$(CC) $(CFLAGS_HOST) -o $@ host/feel_c64.c $(MODEL_HOST) data/tables.c
 # what drops bombs and what only fires the guns
 tapcheck: $(B)/stuka64_host $(B)/missions/$(MISSION).bin
 	$(PYTHON) tools/tapcheck.py $^
@@ -142,14 +141,17 @@ feelcheck: $(B)/feel_pc $(B)/feel_c64
 	$(PYTHON) tools/feelcheck.py $^
 
 prg: $(B)/stuka64.prg
-$(B)/stuka64.prg: $(C64_OBJ) cfg/stuka64.cfg
-	$(STRICT) ld65 -C cfg/stuka64.cfg -m $(B)/stuka64.map -Ln $(B)/stuka64.lbl -o $@ $(C64_OBJ) c64.lib
+# cc65's library goes where the menu is: nothing else needs it
+$(B)/menu.lib: $(B)/game/menu.c.o tools/menulib.py
+	$(PYTHON) tools/menulib.py $< $@
+$(B)/stuka64.prg: $(C64_OBJ) $(B)/menu.lib cfg/stuka64.cfg tools/prginfo.py
+	$(STRICT) ld65 -C cfg/stuka64.cfg -m $(B)/stuka64.map -Ln $(B)/stuka64.lbl -o $@ $(C64_OBJ) $(B)/menu.lib c64.lib
 	@$(PYTHON) tools/prginfo.py $@ $(B)/stuka64.map
 
 d64: $(B)/stuka64.d64
 # The disk: the program and, packed, the menu and one file per mission,
 # briefing and aircraft. $C002: two bytes may lie over the menu's screen
-DISK_FILES = $(B)/disk/game $(B)/disk/pic $(B)/disk/menu $(B)/disk/menu2 $(B)/disk/start $(B)/disk/save $(B)/disk/help $(addprefix $(B)/disk/m,$(MISSIONS)) \
+DISK_FILES = $(B)/disk/game $(B)/disk/pic $(B)/disk/menu $(B)/disk/menu2 $(B)/disk/menu3 $(B)/disk/start $(B)/disk/save $(B)/disk/help $(addprefix $(B)/disk/m,$(MISSIONS)) \
              $(addprefix $(B)/disk/b,$(MISSIONS)) \
              $(patsubst $(B)/aircraft/%.bin,$(B)/disk/a%,$(AIRCRAFT)) $(SETS)
 PACK = @mkdir -p $(@D); $(PYTHON) tools/pack.py
@@ -157,6 +159,8 @@ $(B)/disk/menu: $(B)/stuka64.prg tools/pack.py
 	$(PACK) 0xA000 0xC002 $<.menu $@
 $(B)/disk/menu2: $(B)/stuka64.prg tools/pack.py
 	$(PACK) 0xC800 0xD000 $<.menu2 $@
+$(B)/disk/menu3: $(B)/stuka64.prg tools/pack.py
+	$(PACK) 0x9D00 0xA000 $<.menu3 $@
 $(B)/disk/start: $(B)/stuka64.prg tools/pack.py
 	$(PACK) 0xE000 0xF000 $<.start $@
 # nothing saved yet (game/save.h); one that is a version 0
@@ -187,9 +191,9 @@ $(B)/disk/pic: tools/mkpicture.py tools/pack.py
 
 # the boot program, "stuka64" on the disk
 BOOT_S = boot/boot.s game/load.s game/drive.s game/unpack.s
-$(B)/boot.prg: $(BOOT_S) boot/boot.cfg Makefile tools/bootinfo.py $(B)/disk/game $(B)/disk/menu
+$(B)/boot.prg: $(BOOT_S) boot/boot.cfg Makefile tools/bootinfo.py $(B)/disk/game $(B)/disk/menu $(B)/disk/menu3
 	@mkdir -p $(B)/boot
-	$(PYTHON) tools/bootinfo.py $(B)/stuka64.lbl $(B)/disk/game $(B)/disk/menu $(B)/boot/game.inc
+	$(PYTHON) tools/bootinfo.py $(B)/stuka64.lbl $(B)/boot/game.inc $(B)/disk/game $(B)/disk/menu $(B)/disk/menu3
 	@for f in $(BOOT_S); do $(STRICT) ca65 -t c64 -D BOOT -g -I $(B)/boot -o $(B)/boot/`basename $$f`.o $$f || exit 1; done
 	$(STRICT) ld65 -C boot/boot.cfg -Ln $(B)/boot.lbl -m $(B)/boot.map -o $@ $(patsubst %,$(B)/boot/%.o,$(notdir $(BOOT_S)))
 

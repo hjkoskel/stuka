@@ -36,7 +36,10 @@ for axis in (0, 1):
         for h in range(32):
             c, s = math.cos(h * math.pi / 16), math.sin(h * math.pi / 16)
             vals.append(round(lx * c + ly * s) if axis == 0 else round(-lx * s + ly * c))
-    out += arr("contact_" + "xy"[axis], "s8", vals)
+    one = arr("contact_" + "xy"[axis], "s8", vals)
+    # 192 bytes: they fill the hole before the raster code (cfg/stuka64.cfg)
+    out += one if axis else '#ifdef __CC65__\n#pragma rodata-name (push, "GAP")\n#endif\n' + one + \
+        "#ifdef __CC65__\n#pragma rodata-name (pop)\n#endif\n"
 # craters: how far below its centre a hole of radius r reaches, dx px aside
 out += arr("crater_arc", "u8", [round(math.sqrt(r * r - (2 * i + 1) ** 2)) if r > 2 * i else 0
                                 for r in range(16) for i in range(8)])

@@ -649,9 +649,11 @@ ROM is off. The KERNAL is off in flight and banked in for disk access
 |---|---|---|
 | `$0002–$00FF` | – | cc65 zero page (about 26 B), asm pointers and scratch |
 | `$0100–$01FF` | 256 B | 6502 stack |
-| `$0200–$03FF` | 512 B | KERNAL work area. In flight: row states, vehicle arrays (segment PAGE2, 87 B free). Saved and cleared around disk loads (practice 7) |
-| `$0400–$07FF` | 1 KB | Flight BSS (pool arrays): segment LOWBSS, full since M4 |
-| `$0801–$9FFF` | ~38 KB | Program: code, RODATA, BSS, C stack (64 B, 21 used; `--static-locals`) |
+| `$0200–$03FF` | 512 B | KERNAL work area. In flight: row states, vehicle arrays, dust (segment PAGE2, full). Saved and cleared around disk loads (practice 7) |
+| `$0400–$07FF` | 1 KB | Flight BSS (pool arrays): segment LOWBSS, 32 B free |
+| `$0801–$9CFF` | 37 KB | Program: code, RODATA, BSS (§32) |
+| `$9D00–$9FBF` | 704 B | In flight: the soldiers' arrays (segment FLIGHT). Between missions: the menu's third part, cc65's library (§32) |
+| `$9FC0–$9FFF` | 64 B | C stack (17 B used; `--static-locals`), only for the menu |
 | `$A000–$BFFF` | 8 KB | **Mission file** (§7.2), loaded per mission. Between missions: the menu, a file of its own, with the code that starts a mission (§26) |
 | `$C000–$C3FF` | 1 KB | Screen A (+ sprite pointers) |
 | `$C400–$C7FF` | 1 KB | Screen B (+ sprite pointers). In the menu: the save file (`$C400`) and the menu's variables (`$C580`) |
@@ -2089,10 +2091,50 @@ characters, in the ground's colours, where it could not be recognised.
   two bytes of the picture are enough.
 - **It takes the sprites that are left** by fighters, explosions and fires. With
   fewer than two left, or partly below the view, its characters show instead.
-- `game/effects64.c` works out where it hangs; `tools/mkmission.py` stops if a
+- `game/setup.s` works out where it hangs; `tools/mkmission.py` stops if a
   mission has no pole there. All 14 have one.
 
 **Tests.** 40 recordings identical in VICE and on the host, `make test`,
 `vice-boot`, `vice-disk`, `vice-load`; the recordings reach every line of the new
 code. Memory: 255 B free below the C stack, 81 B behind the load images, 7 B in
 HICODE1.
+
+---
+
+## 32. Freeing memory
+
+After the flag, 81 B were left for code (the load images had to end below
+`$A000`) and 255 B for code and variables together. Without a change to the
+code that flies:
+
+| Before | Now | Free |
+|---|---|---|
+| Behind the load images | 81 B | 936 B |
+| Code and variables together | 255 B | 1427 B |
+| The start-up file (3200 B at most) | 188 B | 734 B |
+| The menu's parts | 206, 212 B | 206, 212, 215 B |
+
+- **cc65's library is no longer in the program.** Only the menu needs it (489 B).
+  `tools/menulib.py` finds the modules that `menu.c` uses and puts them into a
+  segment of their own, the file `menu3`. It is loaded to `$9D00`, where the
+  soldiers' arrays are in flight. `flow_ready` clears them before a mission, as
+  before.
+- **`game/start.s`** replaces cc65's `crt0`, `callmain`, `condes` and `zerobss`.
+- **`game/setup.s`** has what was left of C in the start-up code (`view.c`,
+  `ground.c`, `effects64.c`, `aa64.c`: 2.0 KB, now 0.9 KB). The C versions are its
+  references, in `host/`. That made room there for the explosions' pictures
+  (512 B), which had been a load image.
+- **The hole of 213 B** before the page-aligned raster code has a table of contact
+  points in it (segment GAP).
+- `view.s` kept copies of two tables of `ground_start()`; the dust's arrays went to
+  `$0200–$03FF`.
+
+**`make prg` checks it.** It fails if anything but the menu calls the library. That
+was not a theory: two flight routines took a parameter from the C stack and
+called `popax`, which is not there in flight now. They get it in registers.
+
+**The boot program** loads `menu3`, too, before the game starts. So the game's
+load images must end below `$9D00`, which is the limit in the first row.
+
+**What is left, if it gets tight again:** packing the load images (3.1 KB, about a
+quarter less), and the 6502 stack's lower half.

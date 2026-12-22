@@ -17,7 +17,7 @@
         .export _fl_throttle, _fl_fuel, _fl_extra, _fl_power, _fl_turn, _fl_g
         .export _fl_blackout, _fl_ground, _fl_stalled, _fl_roll
         .import _rate_limit, _world_w, _band_y, _ground_y, _ground_type, _ground_slope
-        .import divide, _div_frac, popa, popax
+        .import divide, _div_frac
         .import _contact_x, _contact_y
         .import _mul16_8, _div_small, _m_sin, _m_cos, _ground_hit_at
         .importzp _m_a, _m_b, _m_ang, _g_x, _g_y
@@ -623,12 +623,12 @@ out:    rts
         rts
 .endproc
 
-; void __fastcall__ flight_on_ground(s16 x, u8 left)
+; void flight_on_ground(s16 x, u8 left): AX, Y
 .proc _flight_on_ground
-        pha
-        jsr popax
         sta _fl_x
         stx _fl_x+1
+        tya
+        pha
         ldx #ZEROED-1
         lda #0
 :       sta zeroed,x
@@ -1163,11 +1163,10 @@ crash:  pla
         rts
 .endproc
 
-; u8 __fastcall__ flight_step(s8 pitch, u8 wheel_brake)
+; u8 flight_step(s8 pitch, u8 wheel_brake): X, A
 .proc _flight_step
         sta wheel
-        jsr popa
-        sta pitch
+        stx pitch
         lda _fl_roll
         beq :+
         dec _fl_roll

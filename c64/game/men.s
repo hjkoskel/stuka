@@ -49,6 +49,8 @@ whole   = st                    ; how many cells, if all of him is in them
 
 .segment "BSS"
 _pl_men: .res 2                 ; killed
+
+.segment "FLIGHT"               ; the menu overwrites these
 _so_n:  .res 1
 _so_xl: .res N
 _so_xh: .res N

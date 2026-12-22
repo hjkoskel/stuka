@@ -4,12 +4,14 @@
  * Licensed under the GNU GPL version 3 or later; see COPYING.
  */
 
-/* effects_host.c -- the reference of game/effects.s */
+/* effects_host.c -- the reference of game/effects.s and of fx_start() in
+ * game/setup.s */
 
 #include "../game/display.h"
 #include "../game/effects64.h"
 #include "../game/game.h"
 #include "../game/ground.h"
+#include "../game/mission64.h"
 #include "../game/overlay.h"
 #include "../game/view.h"
 
@@ -171,4 +173,29 @@ void fx_tick(void) {
     }
     if (!((u8)g_tick & 7))
         ov_phase = (ov_phase + 1) & 7;
+}
+
+#define FRAMES_AT 0xF000u
+
+void fx_start(void) {
+    u16 i;
+    for (i = 0; i < 512; ++i)
+        disp_poke(FRAMES_AT + i, fx_frames[i]);
+    for (i = 0; i < 32; ++i)
+        disp_poke(FIELD_CHR + SMOKE_CHAR * 8 + i, fx_smoke[i]);
+    for (i = 0; i < 128; ++i)
+        disp_poke(FLAG_AT + i, fx_flag[i]);
+    /* the pole stands 9 px beyond the runway (tools/mkmission.py checks it) */
+    flag_x = (s16)M16(MF_HOME_X1) + 11 + 12;
+    flag_y = ground_y((s16)M16(MF_HOME_X1) + 9) - 28 - 7 + 10;
+    disp_poke(0xD025, 7);                   /* yellow, red */
+    disp_poke(0xD026, 2);
+    for (i = 0; i < N_FIRES; ++i)
+        fr_life[i] = 0;
+    for (i = 0; i < N_BOOMS; ++i)
+        bo_age[i] = 0;
+    fx_shaking = fx_busy = fx_burning = 0;
+    ov_phase = 0;
+    dust_start();
+    ov_start();
 }

@@ -15,7 +15,7 @@
         .export _hud_at, _hud_value, _hud_digits, _hud_colour, _hud_puts, back, s40lo, s40hi, rowst
         .import _view_dark
         .import _trans_n, _trans_lo, _trans_hi, _trans_21, _trans_22, _trans_23
-        .import _pend
+        .import _pend, _at_map, _at_row_lo, _at_row_hi
         .importzp _flip_req
         .import last_frame, flip_due
 
@@ -56,9 +56,6 @@ clast:    .res 1
 
 .segment "BSS"
 back:     .res 1                ; 0: draw into A, 1: into B
-rowlo:    .res 16               ; band row -> its array of chars
-rowhi:    .res 16
-map:      .res 2                ; absolute addresses in the mission file
 cl_x:     .res 2                ; cloud arrays
 cl_xh:    .res 2
 cl_y:     .res 2
@@ -96,33 +93,6 @@ p10hi:  .byte >10000, >1000, >100, >10
 :       sta rowst,x
         dex
         bpl :-
-        clc
-        lda MF+26               ; cols
-        sta src
-        lda MF+27
-        adc #>MF
-        sta src+1
-        ldx #0
-@rows:  lda src
-        sta rowlo,x
-        clc
-        adc MF+1                ; ncols
-        sta src
-        lda src+1
-        sta rowhi,x
-        adc #0
-        sta src+1
-        inx
-        cpx #16
-        bne @rows
-
-        clc
-        lda MF+22
-        sta map
-        lda MF+23
-        adc #>MF
-        sta map+1
-
         lda MF+32               ; clouds: four arrays of nclouds
         sta cl_x
         lda MF+33
@@ -242,10 +212,10 @@ clean:  lda tmp
         rts
 
 band:   clc                     ; map + col -> the ldx below
-        lda map
+        lda _at_map
         adc col
         sta mapsrc+1
-        lda map+1
+        lda _at_map+1
         adc col+1
         sta mapsrc+2
 
@@ -300,9 +270,9 @@ patch:  sta name_key
         bcs @deep
         lda #$BD                ; lda abs,x
         sta cells,x
-        lda rowlo,y
+        lda _at_row_lo,y
         sta cells+1,x
-        lda rowhi,y
+        lda _at_row_hi,y
         sta cells+2,x
         ldy tmp
         lda #1
