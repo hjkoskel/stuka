@@ -1,0 +1,41 @@
+# M3: begins in the air, fully loaded. A steep dive, the SC 500 released by
+# double tap on the hangar at 4320, automatic pull-out, then guns and two
+# SC 50 (SPACE) on the fuel tanks at 4820: a chain of explosions.
+# "!" lines set variables: the state 71 s after a take-off
+# tick bits presses keys
+! 1 g_tick 1770
+! 1 fl_x 4193
+! 1 fl_y 373
+! 1 fl_xf 73
+! 1 fl_yf 49
+! 1 fl_ang 1386
+! 1 fl_spd8 16359
+! 1 fl_speed 2044
+! 1 fl_vx 609
+! 1 fl_vy -79
+! 1 fl_throttle 256
+! 1 fl_fuel 21464
+! 1 fl_g 254
+! 1 fl_blackout 0
+! 1 fl_ud 0
+! 1 fl_brakes 0
+! 1 fl_ground 0
+! 1 fl_stalled 0
+! 1 cam_x 4065
+! 1 cam_y 345
+13 08 0 00
+15 00 0 00
+21 02 0 00
+43 00 0 00
+45 08 0 08
+47 00 0 00
+87 10 1 00
+88 00 0 00
+90 10 1 00
+91 00 0 00
+213 01 0 00
+229 00 0 00
+258 10 1 00
+294 00 0 04
+296 02 0 00
+334 00 0 00

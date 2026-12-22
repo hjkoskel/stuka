@@ -1,0 +1,16 @@
+# M4, mission 4-02: the Ju 87 G-1's cannon against tanks, with the aiming aid
+! 1 fl_x 4210
+! 1 fl_y 800
+! 1 fl_spd8 15736
+! 1 fl_speed 1967
+! 1 fl_vx 579
+! 1 fl_vy 155
+! 1 fl_ang 62806
+! 1 fl_throttle 256
+! 1 fl_ground 0
+! 1 cam_x 4060
+! 1 cam_y 720
+! 1 opt_aim 1
+8 00 1 00
+9 10 0 00
+55 01 0 00

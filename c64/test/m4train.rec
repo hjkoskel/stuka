@@ -1,0 +1,16 @@
+# M4, on the range: a 500 kg bomb on the train from a dive, with the aiming aid
+! 1 fl_x 4692
+! 1 fl_y 600
+! 1 fl_spd8 15736
+! 1 fl_speed 1967
+! 1 fl_vx 155
+! 1 fl_vy 579
+! 1 fl_ang 51883
+! 1 fl_throttle 256
+! 1 fl_ground 0
+! 1 cam_x 4542
+! 1 cam_y 520
+! 1 opt_aim 1
+18 00 0 04
+20 00 0 00
+24 01 0 00

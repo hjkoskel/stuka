@@ -1,0 +1,16 @@
+# M4, on the range: strafes the trucks, the aiming aid is on; crashes
+! 1 fl_x 2650
+! 1 fl_y 760
+! 1 fl_spd8 15736
+! 1 fl_speed 1967
+! 1 fl_vx 519
+! 1 fl_vy 299
+! 1 fl_ang 60075
+! 1 fl_throttle 256
+! 1 fl_ground 0
+! 1 cam_x 2500
+! 1 cam_y 680
+! 1 opt_aim 1
+8 00 1 00
+9 10 0 00
+40 01 0 00

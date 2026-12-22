@@ -1,0 +1,11 @@
+# M2: a short hop: take off, throttle back, land, brake, rearm, turn around
+# tick bits presses keys
+2 00 0 01
+45 02 0 00
+51 00 0 02
+60 01 0 02
+65 00 0 02
+91 00 0 00
+155 01 0 00
+330 04 0 00
+332 00 0 00
