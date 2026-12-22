@@ -225,7 +225,7 @@ DRIVE = $(PYTHON) tools/vicedrive.py
 IMG   = $(B)/stuka64.prg $(B)/stuka64.lbl game/simstate.h
 
 # each on the mission built in, or on its own one; m4*: ground units
-VICE_TESTS = m1 m2 land m3 m4range m4convoy m4truck m4train m4tanks m4cannon m5fly m5flak m5men m5fire m5edge m5own m5boats m5chain m5front m5patrol m5dense m6won m6train m6late m6stop m6own m7waves m7escort m7scramble m7il2 m7down m7home m7leave m7own m7bf m7me m7hits m8easy m8flak m8pull
+VICE_TESTS = m1 m2 land m3 m4range m4convoy m4truck m4train m4tanks m4cannon m5fly m5flak m5men m5fire m5edge m5own m5boats m5chain m5front m5patrol m5dense m6won m6train m6late m6stop m6own m7waves m7escort m7scramble m7il2 m7down m7home m7leave m7own m7bf m7me m7hits m8easy m8flak m8pull m9prop m9f8 m9e7
 TICKS_m1 = 400
 TICKS_m2 = 1000
 TICKS_land = 400
@@ -266,6 +266,9 @@ TICKS_m7me = 86
 TICKS_m8easy = 360
 TICKS_m8flak = 400
 TICKS_m8pull = 420
+TICKS_m9prop = 200
+TICKS_m9f8 = 160
+TICKS_m9e7 = 160
 MISSION_m6train = 0-01
 MISSION_m6late = 2-01
 MISSION_m6stop = range
@@ -283,6 +286,8 @@ MISSION_m8flak = range
 # not the mission's own aircraft
 PLANE_m7bf = 3
 PLANE_m7me = 12
+PLANE_m9f8 = 9
+PLANE_m9e7 = 3
 PLANE_ARG = $(if $(PLANE_$*),--plane $(PLANE_$*))
 MISSION_m4range = range
 MISSION_m4convoy = 1-02

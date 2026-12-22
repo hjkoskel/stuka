@@ -242,6 +242,7 @@ static void overspeed(void) {
 }
 
 static void warnings(s16 alt) {
+    s16 down;
     pl_warn = 0;
     if (!fl_ground) {
         /* the ground is less than 2 seconds away */
@@ -255,6 +256,13 @@ static void warnings(s16 alt) {
             pl_warn |= WARN_OVERSPEED;
         if (fl_stalled || fl_speed < fd.vstall + 120)
             pl_warn |= WARN_STALL;
+        if (ar_centre != NONE && !fd.rack && fl_brakes) {   /* as in arms_host.c release() */
+            m_ang = fl_ang;
+            m_a = 16384;
+            down = m_cos();
+            if ((fl_ud ? -down : down) < -1400)
+                pl_warn |= WARN_PROP;
+        }
     } else if (fl_speed > 600 && fl_throttle < 128 && !(in_bits & IN_UP)) {
         pl_warn |= WARN_BRAKE;
     }

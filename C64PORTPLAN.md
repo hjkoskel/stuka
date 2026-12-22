@@ -2011,8 +2011,8 @@ brightness. `make soundcheck` leaves `build/stuka.wav`, `hymn.wav`,
 **The Stuka-Lied.** Decided by the project's author (2026-12-22): it is from the
 film *Stukas* (1941), which has no owner or distributor, and is public domain.
 
-**Left out.** Shimmering water, the propeller warning (the message comes when it
-happens), the second gun's rounds on the panel.
+**Left out.** Shimmering water. (The propeller warning and the second gun's rounds
+came later: §33.)
 
 ---
 
@@ -2138,3 +2138,25 @@ load images must end below `$9D00`, which is the limit in the first row.
 
 **What is left, if it gets tight again:** packing the load images (3.1 KB, about a
 quarter less), and the 6502 stack's lower half.
+
+---
+
+## 33. The propeller warning and the second guns
+
+**PAST VERTICAL.** As on the PC: with the dive brakes out and a bomb on the
+swinging crutch, the panel warns when the aircraft is so far past vertical that
+the bomb would hit the propeller. The test is the one that decides it at the
+release (`swings` in `game/player.s`), so the two cannot disagree. Only PULL UP
+is more urgent.
+
+**The second guns' rounds** are on the panel in grey, to the right of the first
+ones. Seven fighters carry no wing bombs, so there is room; the Fw 190 F-8 has
+both, but never more than three digits. The columns come from a small table
+at the mission's start (`places` in `game/hud.s`), and the G meter moved one
+column to the right.
+
+**Found on the way.** While a gun fired, the panel only drew the rounds: a bomb
+dropped meanwhile stayed there until the gun stopped. Bombs go first now.
+
+**Tests.** New recordings: `m9prop`, `m9f8` (Fw 190 F-8), `m9e7` (Bf 109 E-7).
+Memory: 851 B free for code, 1339 B for code and variables.

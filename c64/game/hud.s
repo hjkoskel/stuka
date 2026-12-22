@@ -18,6 +18,8 @@
 
 D_FUEL     = 30                 ; PlaneData (tables.h)
 D_AIRFRAME = 32
+D_GUN2     = 42
+D_WING_N   = 47
 ROW0    = 21*40                 ; its first two rows; the high byte is always 3
 ROW1    = 22*40
 NONE    = 255
@@ -34,6 +36,7 @@ climb_shown: .res 1
 warn_shown: .res 1
 worn:   .res 3
 icons:  .res 6
+load_at: .res 3                 ; columns: rounds, bombs, the second guns' rounds or 0
 t:      .res 2
 
 .segment "RODATA"
@@ -48,7 +51,7 @@ T_POINT = 7
 T_PLUS  = 8
 T_MINUS = 9
 t_at:   .byte <(ROW0+1), <(ROW0+26), <(ROW0+33), <(ROW0+9), <(ROW0+18)
-        .byte <(ROW0+18), <(ROW1+32), <(ROW1+36), <(ROW1+33), <(ROW1+33)
+        .byte <(ROW0+18), <(ROW1+33), <(ROW1+37), <(ROW1+34), <(ROW1+34)
 s_spd:  .asciiz "SPD"
 s_thr:  .asciiz "THR"
 s_f:    .asciiz "F"
@@ -67,23 +70,24 @@ N_ALT   = 1
 N_DIVE  = 2
 N_THR   = 3
 N_FUEL  = 4
-N_ROUNDS = 5
-N_G     = 6
-N_TENTH = 7
+N_G     = 5
+N_TENTH = 6
 n_at:   .byte <(ROW0+4), <(ROW0+13), <(ROW0+23), <(ROW0+29), <(ROW0+34)
-        .byte <(ROW1+22), <(ROW1+34), <(ROW1+37)
-n_len:  .byte 4, 4, 2, 3, 3, 4, 2, 1
+        .byte <(ROW1+35), <(ROW1+38)
+n_len:  .byte 4, 4, 2, 3, 3, 2, 1
 ; warnings, the most urgent one first
-w_bit:  .byte $01, $02, $04, $10, $08
-w_col:  .byte 2, 2, 7, 7, 7, 1
+w_bit:  .byte $01, $20, $02, $04, $10, $08
+WARNS   = * - w_bit
+w_col:  .byte 2, 7, 2, 7, 7, 7, 1
 s_pull: .asciiz "PULL UP!"
+s_past: .asciiz "PAST VERTICAL"
 s_over: .asciiz "OVERSPEED"
 s_stall: .asciiz "STALL"
 s_brake: .asciiz "BRAKE: PUSH"
 s_fuel: .byte "LOW FUEL"
 s_none: .byte 0
-w_lo:   .byte <s_pull, <s_over, <s_stall, <s_brake, <s_fuel, <s_none
-w_hi:   .byte >s_pull, >s_over, >s_stall, >s_brake, >s_fuel, >s_none
+w_lo:   .byte <s_pull, <s_past, <s_over, <s_stall, <s_brake, <s_fuel, <s_none
+w_hi:   .byte >s_pull, >s_past, >s_over, >s_stall, >s_brake, >s_fuel, >s_none
 draws:  .word speed-1, height-1, angle-1, throttle-1, load-1, height-1, fuel-1, news-1
 
 .segment "START"
@@ -107,9 +111,37 @@ draws:  .word speed-1, height-1, angle-1, throttle-1, load-1, height-1, fuel-1, 
         lda #1
         jsr text
         jsr labels
-        jmp _strip_start
+        ldx #2                  ; what the aircraft carries
+        lda _fd+D_GUN2
+        cmp #NONE
+        beq @at
+        ldx #5
+        lda _fd+D_WING_N
+        beq @at
+        ldx #8
+@at:    ldy #2
+:       lda places,x
+        sta load_at,y
+        dex
+        dey
+        bpl :-
+        ldy load_at+2
+        beq @one
+        lda #15                 ; the second guns in grey
+        sta _hud_colour
+        lda #4
+        sta _hud_digits
+        lda #<s_none
+        ldx #>s_none
+        jsr puts
+@one:   jmp _strip_start
 grey:   lda #15
         jmp text
+; four digits each: most have one kind of guns, some a second one, and the
+; FW 190 F-8 has wing bombs, too, but never more than three digits
+places: .byte <(ROW1+22), <(ROW1+27), 0
+        .byte <(ROW1+21), <(ROW1+31), <(ROW1+26)
+        .byte <(ROW1+20), <(ROW1+28), <(ROW1+24)
 .endproc
 
 .segment "CODE"
@@ -160,12 +192,14 @@ grey:   lda #15
 .proc number
         sta _hud_value
         stx _hud_value+1
+        lda n_len,y
+        sta _hud_digits
         lda n_at,y
+.endproc                        ; falls through
+.proc number_at
         sta _hud_at
         lda #>ROW1
         sta _hud_at+1
-        lda n_len,y
-        sta _hud_digits
         jmp _hud_num
 .endproc
 
@@ -234,8 +268,8 @@ label:  tya
         beq @warn
         dec msg_time
         beq @over
-        lda _pl_warn
-        and #$03
+        lda _pl_warn            ; pull up, overspeed, past vertical
+        and #$23
         beq @out
         lda #0
         sta msg_time
@@ -250,7 +284,7 @@ label:  tya
         and _pl_warn
         bne @put
         inx
-        cpx #5
+        cpx #WARNS
         bne @find
 @put:   ldy w_col,x
         lda w_lo,x
@@ -278,23 +312,36 @@ label:  tya
         rts
 .endproc
 
-; rounds and bombs, drawn when they change; bit 0 of ar_shown: the bombs
-; are up to date, bit 1: the rounds
+; bombs and rounds, drawn when they change; bit 0 of ar_shown: the bombs
+; are up to date, bit 1: the rounds. The bombs go first: a gun that fires
+; changes the rounds all the time
 .proc load
         lda _ar_shown
         cmp #3
         beq speed
-        and #2
-        bne @bombs
-        lda _ar_shown
-        ora #2
+        lsr a
+        bcc @bombs
+        lda #3
         sta _ar_shown
-        lda _ar_rounds
-        ldx _ar_rounds+1
-        ldy #N_ROUNDS
-        jmp number
-@bombs: inc _ar_shown           ; it was 2
-        ldx #5
+        ldx #2                  ; both: they fire together
+@guns:  lda _ar_rounds,x
+        sta _hud_value
+        lda _ar_rounds+1,x
+        sta _hud_value+1
+        lda #4
+        sta _hud_digits
+        stx t
+        lda load_at,x
+        beq :+
+        jsr number_at
+:       ldx t
+        dex
+        dex
+        bpl @guns
+        rts
+@bombs: inc _ar_shown
+        ldx _fd+D_WING_N        ; a character for each one it can carry
+        inx
         lda #0
         beq @put
 @next:  lda #$20
@@ -319,7 +366,7 @@ label:  tya
         sta _hud_digits
         lda #<icons
         ldx #>icons
-        ldy #<(ROW1+27)
+        ldy load_at+1
         jmp puts
 .endproc
 

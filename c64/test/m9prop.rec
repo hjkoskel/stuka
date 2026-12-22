@@ -1,0 +1,17 @@
+# M9 and later: "PAST VERTICAL". A dive with the brakes out goes past vertical
+# with the bomb still on the crutch: the warning. It goes away when the nose
+# comes up, comes back, and the bomb is released all the same: into the propeller
+# "!" lines set variables
+# tick bits presses keys
+! 1 fl_ground 0
+! 1 fl_x 3000
+! 1 fl_y 150
+! 1 fl_ang 47700
+! 1 fl_brakes 1
+! 1 opt_aa 0
+! 50 fl_ang 54000
+! 90 fl_ang 47000
+! 90 fl_y 150
+2 00 0 00
+130 00 0 04
+134 00 0 00

@@ -17,6 +17,7 @@
 #define WARN_STALL     0x04
 #define WARN_FUEL      0x08
 #define WARN_BRAKE     0x10
+#define WARN_PROP      0x20     /* past vertical, brakes out: the crutch would hit the propeller */
 
 extern u8 pl_dead;              /* 0, or ticks since the crash */
 extern u8 pl_airframe, pl_engine;       /* hit points */

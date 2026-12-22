@@ -16,11 +16,10 @@
 
 #define COL_MSG 1
 #define MSG_LEN 20
-#define COL_ROUNDS 22
-#define COL_BOMBS 27
 
 static const char *msg;
 static u8 msg_new, msg_time, field, climb_shown, warn_shown, worn[3];
+static u8 at_guns, at_guns2, at_bombs;  /* columns; at_guns2: 0 without second guns */
 
 void hud_message(const char *s) {
     msg = s;
@@ -51,8 +50,17 @@ void hud_start(void) {
     hud_text(18, 0, 15, "DIVE");
     worn[0] = worn[1] = worn[2] = 0;
     labels();
-    hud_text(32, 1, 15, "G");
-    hud_text(36, 1, 1, ".");
+    hud_text(33, 1, 15, "G");
+    hud_text(37, 1, 1, ".");
+    at_guns = 22;
+    at_bombs = 27;
+    at_guns2 = 0;
+    if (fd.gun2 != NONE) {
+        at_guns = fd.wing_n ? 20 : 21;
+        at_guns2 = fd.wing_n ? 24 : 26;
+        at_bombs = fd.wing_n ? 28 : 31;
+        hud_text(at_guns2, 1, 15, "    ");
+    }
     msg_time = 0;
     field = climb_shown = 0;
     warn_shown = 0;
@@ -88,7 +96,7 @@ static void text_field(void) {
     }
     if (msg_time) {
         --msg_time;
-        if (msg_time && !(pl_warn & (WARN_PULLUP | WARN_OVERSPEED)))
+        if (msg_time && !(pl_warn & (WARN_PULLUP | WARN_OVERSPEED | WARN_PROP)))
             return;
         msg_time = 0;
         warn_shown = 0xFF;
@@ -98,6 +106,8 @@ static void text_field(void) {
     warn_shown = pl_warn;
     if (pl_warn & WARN_PULLUP)
         line("PULL UP!", 2);
+    else if (pl_warn & WARN_PROP)
+        line("PAST VERTICAL", 7);
     else if (pl_warn & WARN_OVERSPEED)
         line("OVERSPEED", 2);
     else if (pl_warn & WARN_STALL)
@@ -110,24 +120,28 @@ static void text_field(void) {
         line("", 1);
 }
 
-/* rounds and bombs, drawn when they change; bit 0 of ar_shown: the bombs
- * are up to date, bit 1: the rounds */
+/* bombs and rounds, drawn when they change; bit 0 of ar_shown: the bombs
+ * are up to date, bit 1: the rounds. The bombs go first: a gun that fires
+ * changes the rounds all the time */
 static void load_field(void) {
     static u8 icons[6];
     u8 i;
-    if (!(ar_shown & 2)) {
+    if (ar_shown & 1) {
         ar_shown |= 2;
-        number(COL_ROUNDS, 1, 4, ar_rounds[0]);
+        if (at_guns2)
+            number(at_guns2, 1, 4, ar_rounds[1]);
+        number(at_guns, 1, 4, ar_rounds[0]);
         return;
     }
     ar_shown |= 1;
-    for (i = 0; i < 5; ++i)
+    for (i = 0; i <= fd.wing_n; ++i)        /* each one it can carry */
         icons[i] = 0x20;
+    icons[i] = 0;
     if (ar_centre != NONE)
         icons[0] = 0x5B;                    /* character 27: a large bomb */
     for (i = 0; i < ar_wings; ++i)
         icons[i + 1] = 0x5C;                /* 28: a small one */
-    hud_text(COL_BOMBS, 1, 7, (char *)icons);
+    hud_text(at_bombs, 1, 7, (char *)icons);
 }
 
 void hud_draw(void) {
@@ -188,10 +202,10 @@ void hud_draw(void) {
         if (climb)
             v = -v;
         tenths = (u8)((u16)(v * 10 + 128) >> 8);
-        hud_text(33, 1, 1, climb ? "-" : " ");
+        hud_text(34, 1, 1, climb ? "-" : " ");
         for (climb = 0; tenths >= 10; ++climb)
             tenths -= 10;
-        number(34, 1, 2, climb);
-        number(37, 1, 1, tenths);
+        number(35, 1, 2, climb);
+        number(38, 1, 1, tenths);
     }
 }

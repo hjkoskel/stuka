@@ -67,6 +67,7 @@ WARN_OVERSPEED = $02
 WARN_STALL     = $04
 WARN_FUEL      = $08
 WARN_BRAKE     = $10
+WARN_PROP      = $20
 FL_LANDED  = $01                ; flight64.h
 FL_TOOKOFF = $02
 FL_CRASH   = $04
@@ -893,7 +894,41 @@ three:  lda stress
         ora #WARN_FUEL
         tay
 :       sty _pl_warn
+        lda _fl_ground
+        bne @out
+        lda _fl_brakes          ; about to release a bomb?
+        beq @out
+        jsr angle
+        jsr swings
+        bcs @out
+        lda _pl_warn
+        ora #WARN_PROP
+        sta _pl_warn
+@out:   rts
+.endproc
+
+; carry clear: there is a bomb on the crutch, and the aircraft is so far past
+; vertical (m_ang) that it would swing into the propeller
+.proc swings
+        sec
+        lda _ar_centre
+        cmp #NONE
+        beq @out                ; C is set
+        lda _fd+D_RACK
+        bne @clear
+        sta _m_a
+        lda #>16384
+        sta _m_a+1
+        jsr belly
+        lda push_y+1            ; below -1400?
+        bpl @clear
+        lda push_y
+        cmp #<-1400
+        lda push_y+1
+        sbc #>-1400
         rts
+@clear: sec
+@out:   rts
 .endproc
 
 ; void player_tick(void)
@@ -1406,17 +1441,7 @@ turned: ldy _fl_ud              ; X:A, negative if it flies on its back
         jeq @wings
         lda _fd+D_RACK
         jne @wings
-        lda #0
-        sta _m_a
-        lda #>16384
-        sta _m_a+1
-        jsr belly
-        lda push_y+1            ; below -1400?
-        bpl @clear
-        lda push_y
-        cmp #<-1400
-        lda push_y+1
-        sbc #>-1400
+        jsr swings
         bcs @clear
         ldy #M_PROPELLER        ; past vertical the bomb swings into it
         jsr say
