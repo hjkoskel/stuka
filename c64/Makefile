@@ -225,7 +225,7 @@ DRIVE = $(PYTHON) tools/vicedrive.py
 IMG   = $(B)/stuka64.prg $(B)/stuka64.lbl game/simstate.h
 
 # each on the mission built in, or on its own one; m4*: ground units
-VICE_TESTS = m1 m2 land m3 m4range m4convoy m4truck m4train m4tanks m4cannon m5fly m5flak m5men m5fire m5edge m5own m5boats m5chain m5front m5patrol m5dense m6won m6train m6late m6stop m6own m7waves m7escort m7scramble m7il2 m7down m7home m7leave m7own m7bf m7me m7hits m8easy m8flak m8pull m9prop m9f8 m9e7
+VICE_TESTS = m1 m2 land m3 m4range m4convoy m4truck m4train m4tanks m4cannon m5fly m5flak m5men m5fire m5edge m5own m5boats m5chain m5front m5patrol m5dense m6won m6train m6late m6stop m6own m7waves m7escort m7scramble m7il2 m7down m7home m7leave m7own m7bf m7me m7hits m8easy m8flak m8pull m9prop m9f8 m9e7 m9river
 TICKS_m1 = 400
 TICKS_m2 = 1000
 TICKS_land = 400
@@ -269,6 +269,7 @@ TICKS_m8pull = 420
 TICKS_m9prop = 200
 TICKS_m9f8 = 160
 TICKS_m9e7 = 160
+TICKS_m9river = 200
 MISSION_m6train = 0-01
 MISSION_m6late = 2-01
 MISSION_m6stop = range
@@ -302,6 +303,7 @@ MISSION_m5fire = range
 MISSION_m5edge = range
 MISSION_m5own = 4-00
 MISSION_m5boats = 3-02
+MISSION_m9river = 3-02
 MISSION_m5front = 4-01
 MISSION_m5patrol = 4-02
 TEST_MISSION = $(B)/missions/$(or $(MISSION_$*),$(MISSION)).bin

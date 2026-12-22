@@ -157,6 +157,19 @@ s8 fx_shake_dy(void) {
     return (g_tick & 1) ? 2 : -2;
 }
 
+/* the river: one character of waves each tick. A row of waves repeats itself
+ * every 4 px, so it goes round in its byte, and every other row the other way */
+static void waves(void) {
+    u8 c = (u8)(M8(MF_WATER) + ((u8)g_tick & 7)), y, v;
+    if (c >= 116)
+        return;
+    for (y = 1; y < 8; y += 2) {
+        v = disp_peek((u16)(FIELD_CHR + c * 8 + y));
+        v = (u8)(y & 2 ? v << 2 | v >> 6 : v >> 2 | v << 6);
+        disp_poke((u16)(FIELD_CHR + c * 8 + y), v);
+    }
+}
+
 void fx_tick(void) {
     if (fx_shaking)
         --fx_shaking;
@@ -173,6 +186,7 @@ void fx_tick(void) {
     }
     if (!((u8)g_tick & 7))
         ov_phase = (ov_phase + 1) & 7;
+    waves();
 }
 
 #define FRAMES_AT 0xF000u

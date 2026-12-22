@@ -15,7 +15,8 @@ at $A000); game/mission64.h has the same table:
   63 aircraft (data/tables.c order)  64 nvehicles  65 vehicles (u16)
   67 nsoldiers  68 soldiers (u16)
   70 nevents  71 ngoals  72 scale of the map strip (character = x / 64 * scale / 256)
-  73 u16 x 5: the messages of STANDARD below
+  73 u16 x 5: the messages of STANDARD below  83 the first water character: from there
+     to 115, at most 8, are waves that move (game/effects.s); 116: none
   84 goals (objectives), arrays of 4: type (0 destroy, 1 stop, 2 protect,
      4 land), tag (0-7), count (0 = all), x0 lo, hi, (8 bytes: fighters, below), message
      when done lo, hi, when failed lo, hi
@@ -63,8 +64,10 @@ sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import fighters64  # noqa: E402
 
 MAX_CHARS, CLOUD_FIRST, CLOUD_CHARS, MAX_ROWS = 115, 120, 15, 16
+WAVES = {0x0A, 0x28, 0xA0, 0x82}    # a row of waves; it goes round in its byte
 MAX_COLS, FREE_COLS = 207, 48       # chars 116-119: smoke; free columns for craters
 WINDOW, HEAD = 8192, 256
+MARGIN = 8                          # below the window's end: tools/pack.py unpacks in place
 MAX_GOALS, MAX_EVENTS, PAGE = 4, 16, 38
 STRIP_TOP = 768
 MAX_VEHICLES, MAX_UNITS, MAX_MEN, MAX_GUNS = 24, 64, 48, 8
@@ -515,6 +518,29 @@ def rubble_columns(objects, width):
     return [(a, [c if owner[c][1] == i else None for c in range(a, b + 1)]) for i, (a, b) in enumerate(out)]
 
 
+def water_last(chars, cols):
+    """Gives the characters of waves the last codes. Only those that no other
+    ground uses, and whose other rows look the same when they go round."""
+    wet, land = {}, set()
+    for codes, _h, t in cols:
+        for c in codes:
+            if t & 7 == WATER:
+                wet[c] = wet.get(c, 0) + 1
+            else:
+                land.add(c)
+    waves = []
+    for c in sorted(wet, key=lambda c: (-wet[c], c)):
+        rows = set(to_bytes(chars[c]))
+        if c > 1 and c not in land and rows & WAVES and rows <= WAVES | {0, 0x55, 0xAA, 0xFF}:
+            waves.append(c)
+    waves = waves[:8]
+    order = [c for c in range(len(chars)) if c not in waves]
+    order += [None] * (MAX_CHARS + 1 - len(chars)) + waves
+    new = {c: i for i, c in enumerate(order) if c is not None}
+    chars = [np.zeros((8, 4), np.uint8) if c is None else chars[c] for c in order]
+    return chars, [(tuple(new[c] for c in codes), h, t) for codes, h, t in cols], MAX_CHARS + 1 - len(waves)
+
+
 def make_columns(px, heights, types, struct_cells, scenery, px2, rubble, px3, bare, max_cols):
     w = px.shape[1] // 4
     extra = [c for _a, cs in rubble for c in cs if c is not None]
@@ -585,8 +611,10 @@ def make_columns(px, heights, types, struct_cells, scenery, px2, rubble, px3, ba
             at += c is not None
     field = dict(zip(bare, cmap[at:]))
     cmap = cmap[:w]
-    return dict(ruin=ruin, bare=field, top=96 + top, rows=rows, chars=chars, cols=[keys[u] for u in used], map=cmap,
-                raw_chars=raw_chars, raw_cols=raw_cols)
+    n_chars = len(chars)
+    chars, cols, water = water_last(chars, [keys[u] for u in used])
+    return dict(ruin=ruin, bare=field, top=96 + top, rows=rows, chars=chars, cols=cols, map=cmap,
+                n_chars=n_chars, water=water, raw_chars=raw_chars, raw_cols=raw_cols)
 
 
 def make_clouds(d):
@@ -687,7 +715,7 @@ def main():
         parts["bare"] = b"".join(bytes([i] + [t["bare"][a + k] for k in range(n)]) for i, a, n in flyers) + b"\xff"
         # as many free columns for craters as fit
         fixed = sum(map(len, parts.values())) + sum(map(len, shapes)) + 8 + len(rules(d, 0)[1])
-        free = min(FREE_COLS, (WINDOW - HEAD - fixed) // (nr + 5) - used)
+        free = min(FREE_COLS, (WINDOW - MARGIN - HEAD - fixed) // (nr + 5) - used)
         if free < FREE_COLS and max_cols == MAX_COLS:       # share the loss: fewer kinds of terrain
             return assemble(MAX_COLS - (FREE_COLS - free) // 2)
         ncols = used + free
@@ -721,9 +749,11 @@ def main():
             sys.exit("mkmission.py: %d units, limit %d" % (nobj, MAX_UNITS))
         data = (head.ljust(59, b"\0") + struct.pack("<BHBBBHBH", nobj, off["objects"], used, plane, len(veh), off["vehicles"],
                                                      len(d["men"]), off["men"])) + tail + body
+        assert data[83] == 0
+        data = data[:83] + bytes([t["water"]]) + data[84:]
         assert len(data) == HEAD + len(body)
-        info = ("%d bytes, %d chars wide, band rows %d-%d, chars %d (from %d), columns %d (from %d), %d clouds, %d objects, %d vehicles, %d soldiers, %d free columns, %d bytes of messages and fighters"
-                % (len(data), len(t["map"]), t["top"], t["top"] + nr - 1, len(t["chars"]), t["raw_chars"],
+        info = ("%d bytes, %d chars wide, band rows %d-%d, chars %d (from %d, %d are waves), columns %d (from %d), %d clouds, %d objects, %d vehicles, %d soldiers, %d free columns, %d bytes of messages and fighters"
+                % (len(data), len(t["map"]), t["top"], t["top"] + nr - 1, t["n_chars"], t["raw_chars"], MAX_CHARS + 1 - t["water"],
                  used, t["raw_cols"], len(clouds), nobj, len(veh), len(d["men"]), free, len(texts)))
         return data, plane, info
 

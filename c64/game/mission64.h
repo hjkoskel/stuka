@@ -63,6 +63,7 @@ extern u8 mission_mem[MISSION_SIZE];
 #define MF_SAY_WON     77
 #define MF_SAY_LOST    79
 #define MF_SAY_PARTIAL 81
+#define MF_WATER      83        /* characters from here to 115 are waves */
 #define MF_GO_TYPE    84        /* arrays of 4; words: all low bytes first */
 #define MF_GO_TAG     88
 #define MF_GO_COUNT   92

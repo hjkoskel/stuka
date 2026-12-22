@@ -30,6 +30,9 @@ PTR     = 192                   ; sprite pointer of the first frame
 FIRE    = 6
 CROSS   = 30                    ; the flag is behind it
 FLAG    = $F7C0                 ; its picture
+WATER   = $A000+83              ; mission64.h: the first character of waves,
+WAVES   = $C800+$300            ; the last one is LAND-1: all in this page
+LAND    = 116
 
 .segment "ZPVARS": zeropage
 k:      .res 1
@@ -211,6 +214,42 @@ light:  .byte 0, 9, 2, 0, 0, 11, 15     ; brown, red; grey, light grey
         txa
         and #7
         sta _ov_phase
+@out:                           ; falls through
+.endproc
+; the river: one character of waves each tick. A row of waves repeats itself
+; every 4 px, so it goes round in its byte, and every other row the other way.
+; The rows of sky, soil and light around them do not change by that
+.proc waves
+        lda _g_tick
+        and #7
+        clc
+        adc WATER
+        cmp #LAND
+        bcs @out
+        asl a                   ; * 8, in the page
+        asl a
+        asl a
+        tax
+        lda WAVES+1,x
+        lsr a
+        ror WAVES+1,x
+        lsr a
+        ror WAVES+1,x
+        lda WAVES+3,x
+        asl a
+        rol WAVES+3,x
+        asl a
+        rol WAVES+3,x
+        lda WAVES+5,x
+        lsr a
+        ror WAVES+5,x
+        lsr a
+        ror WAVES+5,x
+        lda WAVES+7,x
+        asl a
+        rol WAVES+7,x
+        asl a
+        rol WAVES+7,x
 @out:   rts
 .endproc
 

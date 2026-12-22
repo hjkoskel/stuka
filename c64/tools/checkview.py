@@ -4,6 +4,7 @@ many places in VICE and compares every pixel of the view, the gap and the
 HUD with viewref.py. All 64 fine-scroll offsets are covered at each of
 the interesting heights (clouds, sky bands, colour split, ground)."""
 import os
+import struct
 import sys
 
 import numpy as np
@@ -30,6 +31,24 @@ def cameras(m):
     return out
 
 
+def waves(m, shown):
+    """The river moves (game/effects.s, waves): each of its characters must be in
+    one of four positions; draws the reference with that one. Returns which."""
+    chars, first, at = struct.unpack_from("<H", m.b, 24)[0], m.b[83], []
+    for c in range(first, 116):
+        rows, now = m.b[chars + 8 * c:chars + 8 * c + 8], shown[8 * (c - 108):8 * (c - 107)]
+        for k in range(4):
+            turn = [(2 * k if y & 2 else 8 - 2 * k) & 7 if y & 1 else 0 for y in range(8)]
+            if bytes((r << t | r >> (8 - t)) & 255 for r, t in zip(rows, turn)) == now:
+                break
+        else:
+            sys.exit("check-view: character %d is no wave: %s, from %s" % (c, now.hex(), rows.hex()))
+        at.append(k)
+        bits = np.frombuffer(now, np.uint8)
+        m.px[c] = np.repeat(np.stack([(bits >> s) & 3 for s in (6, 4, 2, 0)], -1), 2, 1)
+    return at
+
+
 def main():
     args = sys.argv[1:]
     part, parts = 0, 1
@@ -39,7 +58,7 @@ def main():
     prg, labels, mission = args
     lab, m = vicedrive.load_labels(labels), viewref.Mission(open(mission, "rb").read())
     vice = vicedrive.Vice(os.path.abspath(prg))
-    bad = 0
+    bad, moved = 0, set()
     cams = cameras(m)[part::parts]
     try:
         vice.load_mission(lab, os.path.abspath(prg), mission)
@@ -58,9 +77,11 @@ def main():
                     vice.write(lab["_pl_dead"], b"\1")
                     for name in ("_so_n", "_gn_n"):         # nor soldiers and gun barrels
                         vice.write(lab[name], b"\0")
+                    vice.write(lab["_flag_x"], b"\0\x7f")   # nor the flag, off the map
                     for name in ("_in_bits", "_in_presses", "_in_keys"):
                         vice.write(lab[name], b"\0")
             pic = vice.picture()
+            moved.update(enumerate(waves(m, vice.read(0xC800 + 8 * 108, 64))))
             want = np.zeros((196, 304), np.uint8)
             want[:160] = m.render(cx, cy, 304, 160)
             screen = np.frombuffer(vice.read(0xC000 + 840, 120), np.uint8).reshape(3, 40) & 63
@@ -76,7 +97,9 @@ def main():
                 lines = sorted(set((np.nonzero(~ok)[0] + VIEW).tolist()))
                 if bad <= 5:
                     print("camera %d,%d: %d pixels wrong, lines %s" % (cx, cy, (~ok).sum(), lines[:12]))
-        print("check-view part %d/%d: %d cameras, %d wrong" % (part, parts, len(cams), bad))
+        print("check-view part %d/%d: %d cameras, %d wrong, %d waves in %d positions"
+              % (part, parts, len(cams), bad, 116 - m.b[83], len(moved)))
+        bad += len(moved) != 4 * (116 - m.b[83])        # they must move
     finally:
         vice.quit()
     sys.exit(bad != 0)

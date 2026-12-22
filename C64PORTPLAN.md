@@ -2011,8 +2011,8 @@ brightness. `make soundcheck` leaves `build/stuka.wav`, `hymn.wav`,
 **The Stuka-Lied.** Decided by the project's author (2026-12-22): it is from the
 film *Stukas* (1941), which has no owner or distributor, and is public domain.
 
-**Left out.** Shimmering water. (The propeller warning and the second gun's rounds
-came later: §33.)
+The propeller warning and the second gun's rounds came later (§33), and so did the
+shimmering water (§34).
 
 ---
 
@@ -2160,3 +2160,30 @@ dropped meanwhile stayed there until the gun stopped. Bombs go first now.
 
 **Tests.** New recordings: `m9prop`, `m9f8` (Fw 190 F-8), `m9e7` (Bf 109 E-7).
 Memory: 851 B free for code, 1339 B for code and variables.
+
+---
+
+## 34. Shimmering water
+
+The PC rotates the four colours of the water's surface. Here the waves are light
+dashes on the sky's colour, and they move. A row of waves repeats itself every
+4 px, which is one byte of a character, so it goes round in its byte without a
+seam (`waves` in `game/effects.s`). Neighbouring rows go in opposite directions: the
+water shimmers, it does not slide past. The rows of sky, soil and light in the
+same characters look the same however they are turned.
+
+- One character moves each tick, at most 8 of them, so each wave moves 3 times a
+  second and no tick has more than one to do. The dashes come round in 1.3 s (PC: 0.8 s).
+- `tools/mkmission.py` gives the waves the last codes, up to 115, and writes the first
+  one into byte 83 of the mission. Only characters that no other ground uses are
+  waves. Rivers: 1-01, 2-01, 3-01, 3-02, 5-01, 5-03 and the range.
+- Hits on the water go by its height, not by its pixels, so the simulation
+  does not notice.
+- The other order made 5-03 pack one byte too long to unpack in place; it had fitted
+  exactly. `mkmission.py` leaves 8 bytes free now, for one kind of terrain column less
+  in 5-03 and on the range.
+
+**Tests.** New recording `m9river`. `check-view` finds the position of each wave and
+accepts only the four right ones, and that they all occur; it hides the home field's
+flag, which it did not know. It can run on the river missions, too
+(`make -j4 check-view MISSION=3-02`).
