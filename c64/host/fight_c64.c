@@ -37,6 +37,7 @@ static int type_of(const char *name) {
 
 static int begin(const Fight *f, unsigned seed) {
     int t = type_of(f->type), e = f->escorts ? type_of("bf109g6") : 0;
+    int i, y, alt;
     if (t < 0 || e < 0)
         return 0;
     if (f == &strike) {
@@ -52,7 +53,16 @@ static int begin(const Fight *f, unsigned seed) {
     memset(was, 0, sizeof(was));
     pl_gunner = f->gunner ? 100 : 0;
     rg_ammo = fd.rear_n;
-    fighters_wave((u16)(t | f->n << 2 | (wave_alt / 2) << 8));
+    /* a mission file has room for 510 px */
+    alt = wave_alt > 510 ? 510 : wave_alt;
+    fighters_wave((u16)(t | f->n << 2 | (alt / 2) << 8));
+    for (i = 0; i < N_FI; i++) {
+        y = (fi_yl[i] | fi_yh[i] << 8) - (wave_alt - alt);
+        if (fi_st[i] != FS_FREE) {
+            fi_yl[i] = (u8)y;
+            fi_yh[i] = (u8)(y >> 8);
+        }
+    }
     return 1;
 }
 

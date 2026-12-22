@@ -1490,9 +1490,7 @@ slower: sta t0
 :       cmp #41
         bcc :+
         lda #40
-:       sta t0
-        asl a
-        adc t0
+:       asl a                   ; as on the PC: 26 px and 10 of its ticks
         adc #26
         sta limit
         lda d8
@@ -2183,7 +2181,7 @@ lead:   sty t0
         jsr shot
         jsr fired
         jsr _rng
-        cmp #51
+        cmp #71                 ; the PC's 1 in 6, for 0.6 times the rounds
         bcs :+
         ldx fi                  ; its 23 mm shells
         jsr own_speed
@@ -2311,7 +2309,11 @@ same_speed:                     ; pn_vx, pn_vy = far, err
         bcc @fall
         inc _m_a+1
         bcs @fall
-@down:  lda far
+@down:  lda ticks               ; it landed during the last 4 ticks
+        beq :+
+        dec ticks
+        dec ticks
+:       lda far
         ldx far+1
         jsr travel
         ldy fi

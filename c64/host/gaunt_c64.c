@@ -7,6 +7,7 @@
 /* gaunt_c64.c MISSION_BIN -- the C64's side of gaunt.h */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "../game/aa64.h"
 #include "../game/blast.h"
@@ -48,6 +49,8 @@ static void place(double x, double y, double vx, int speed) {
     pl_dive = 0;
     fl_ground = pl_dead = 0;
     pl_airframe = pl_engine = 250;
+    if (alone)
+        pl_gunner = 0;
     if (pl_gunner)
         pl_gunner = 100;
     pl_leak = pl_fire = pl_controls = 0;
@@ -88,6 +91,8 @@ static void step(void) {
             shots += ammo[i] - fi_ammo[i];
         ammo[i] = fi_ammo[i];
         downed += in && fi_st[i] == FS_FALLING && !fell[i];
+        rams += in && fi_st[i] == FS_FALLING && !fell[i] && abs(fl_x - (s16)(fi_xl[i] | fi_xh[i] << 8)) < 9 &&
+                abs(fl_y - (s16)(fi_yl[i] | fi_yh[i] << 8)) < 7;
         fell[i] = in && fi_st[i] == FS_FALLING;
         alive += in && !fell[i];
         was[i] = (u8)in;

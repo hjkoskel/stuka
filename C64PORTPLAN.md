@@ -1989,7 +1989,7 @@ some half. The causes:
 
 Two things stay different: fighters hardly ever fly into a Stuka without a
 gunner here (0.13 instead of 1.0 per three fights), and Il-2s destroy 1.15 of our units in two minutes
-instead of 1.71.
+instead of 1.71. (Both followed up in §35.)
 
 **Memory.** Free: 374 B below the C stack, 183 B behind the load images,
 122 + 81 B under the KERNAL, 206 and 212 B in the menu's two parts. The disk has
@@ -2187,3 +2187,40 @@ same characters look the same however they are turned.
 accepts only the four right ones, and that they all occur; it hides the home field's
 flag, which it did not know. It can run on the river missions, too
 (`make -j4 check-view MISSION=3-02`).
+
+---
+
+## 35. Rams and Il-2s
+
+The two differences that §29 left open, measured in the unchanged code of both
+programs with counters around the functions (`ld --wrap`).
+
+**Il-2s** now destroy 1.61 of our units in two minutes (before 1.15, PC 1.71).
+
+- *Shells:* the C64's guns fire 0.6 times the rounds, and each does more to make up
+  for it. The 23 mm shells, a chance per round, were forgotten: 71 of 256 now, not 51.
+- *Bombs* fell short. `falls_to` counts the fall in steps of 4 ticks and took the end
+  of the last one; it takes its middle now.
+
+**Rams.** In whole missions *with* a gunner they were as frequent as on the PC (22 and 16
+in 504 flights); *without* one, as in a Bf 109, there were 33 instead of 86. Fighters
+broke off too early: at 26 px plus 14 PC ticks of closing in. It is 10 now, as on the
+PC. Later still, the number jumps (165 at 8 ticks), so it stays there.
+
+| | Before | Now | PC |
+|---|---|---|---|
+| Rams in 504 + 504 flights, with and without a gunner | 22 + 33 | 32 + 48 | 16 + 86 |
+| Damage in whole missions | × 0.92 | × 0.95 | 1 |
+| The same without a gunner | × 1.01 | × 0.98 | 1 |
+| 4-00 without a gunner | × 4.10 | × 1.73 | 1 |
+
+In a fight of two against a lone Stuka that flies dead straight for a minute they still
+ram less (0.21 instead of 1.0 per three fights); nobody flies like that.
+
+**The checks.** `gauntcheck` also flies every mission without a gunner and counts the rams.
+In `fightcheck` the fights at 700 px began below the Stuka instead of above it: a
+mission file holds a wave's height up to 510 px, and the number wrapped round. No
+mission has more than 380.
+
+**Speed.** In `m7escort` six fighters are now in the air at once for longer, close to
+the player: 10 lost frames in 28 s (0 before), 30.4 k cycles per tick on average.

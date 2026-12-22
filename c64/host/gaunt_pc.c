@@ -49,6 +49,8 @@ static void place(double x, double y, double vx, int speed) {
     player.state = 0;
     player.hp_airframe = 30000;
     player.hp_engine = 30000;
+    if (alone)
+        player.hp_gunner = 0;
     if (player.hp_gunner > 0)
         player.hp_gunner = 100;
     player.fuel_leak = player.fire = player.controls_hit = 0;
@@ -78,6 +80,8 @@ static void step(void) {
             shots += ammo[i] - k->ammo;
         ammo[i] = k->ammo;
         downed += in && k->state == FS_FALLING && !fell[i];
+        rams += in && k->state == FS_FALLING && !fell[i] &&
+                fx_dist(FX_INT(player.fl.x - k->fl.x), FX_INT(player.fl.y - k->fl.y)) < 9;
         fell[i] = in && k->state == FS_FALLING;
         alive += in && !fell[i];
         was[i] = in;

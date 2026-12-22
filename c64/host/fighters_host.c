@@ -507,7 +507,8 @@ static void chase(int i, s16 vx, s16 vy, int player) {
         fi_cone[i]++;
     else
         fi_cone[i] = 0;
-    if (d < (u8)(26 + (closing > 40 ? 120 : closing * 3)) ||
+    /* it breaks off as on the PC: 26 px and 10 of its ticks before the target */
+    if (d < (u8)(26 + (closing > 40 ? 80 : closing * 2)) ||
         (!german && (fi_pass[i] >= 2 * BURST || fi_cone[i] > 9 ||
                      (FT(i, FT_TACTIC) == 1 && fi_t[i] > 31 && d < 60)))) {
         fi_pass[i] = fi_cone[i] = 0;
@@ -656,6 +657,8 @@ static s16 falls_to(int i, s16 ground) {
         v += 88;
         t += 4;
     }
+    if (t)
+        t -= 2;                         /* it landed during the last 4 */
     return X(i) + ahead(VX(i), t);
 }
 
@@ -681,7 +684,7 @@ static void strike(int i) {
         if (off(a, fi_ang[i]) < 5 && may_fire(i)) {
             shot(i, fi_ang[i], 1);
             fired(i);
-            if (rng() < 51) {           /* its 23 mm shells */
+            if (rng() < 71) {           /* its 23 mm shells: the PC's 1 in 6, for 0.6 times the rounds */
                 pn_vx = VX(i);
                 pn_vy = VY(i);
                 pn_kind = 15;
