@@ -306,6 +306,7 @@ def main():
             rel = [(p - 252 * LINE - 10) % FRAME for _f, p in (start, end)]
             return ((end[0] - start[0]) % 256) * FRAME + rel[1] - rel[0]
 
+        late, late_was = 0, vice.read(lab["_late_ticks"], 1)[0]
         for t in range(a.ticks):
             marks = []
             for w in early:                         # the world's part, then the wait for the input
@@ -325,6 +326,8 @@ def main():
             if vice.pc != lab["_hw_wait_tick"] and not over:
                 sys.exit("vicedrive: lost the tick %d at $%04x" % (t, vice.pc))
             skipped += vice.read(lab["_in_late"], 1)[0] == 2
+            now = vice.read(lab["_late_ticks"], 1)[0]   # goes from 255 to 0, and hw_sync() clears it
+            late, late_was = late + (now != late_was and now != 0 or (late_was == 255 and now == 0)), now
             if a.profile:
                 end = clock()
                 costs.append(since(start, end) - waited + (since(*marks) if marks else 0))
@@ -346,7 +349,7 @@ def main():
         if a.profile:
             print("cycles per tick: average %d, worst %d (%.0f%% of 39312), late ticks %d, pictures left out %d, lost frames %d" % (
                 sum(costs) / len(costs), max(costs), max(costs) / 393.12,
-                vice.read(lab["_late_ticks"], 1)[0], skipped, vice.read(lab["_lost_frames"], 1)[0]))
+                late, skipped, vice.read(lab["_lost_frames"], 1)[0]))
             print("from the stick to the picture: average %.1f ms, longest %.1f; not on the screen for 2 frames: %d of %d pictures" % (
                 sum(lags) / len(lags) / 985.248, max(lags) / 985.248,
                 sum((b - a) % 256 != 2 for a, b in zip(shown, shown[1:])), len(shown)))

@@ -12,6 +12,7 @@
         .exportzp plo
         .import _un_dmg
         .import _sq_lo, _sq_hi, _sin_quarter
+        .assert <_sq_lo = 0 && <_sq_hi = 0, lderror, "umul8 needs pages"
 
 .segment "ZPVARS": zeropage
 _m_a:   .res 2
@@ -26,34 +27,24 @@ fold:   .res 1
 
 .segment "HICODE2"
 
-; A * Y -> A high, plo low. a*b = f(a+b) - f(|a-b|), f(n) = n*n/4
+; A * Y -> A high, plo low, Y as it was. a*b = f(a+b) - f(|a-b|),
+; f(n) = n*n/4. The tables begin a page
 .proc umul8
-        sta ta
+        sta @lo+1               ; f(a + Y)
+        sta @hi+1
         sty tb
         sec
         sbc tb
-        bcs :+
+        bcs @diff
         eor #$FF
         adc #1
-:       tay
-        clc
-        lda ta
-        adc tb
-        tax
-        bcs @big
-        lda _sq_lo,x
         sec
-        sbc _sq_lo,y
+@diff:  tax
+@lo:    lda _sq_lo,y
+        sbc _sq_lo,x
         sta plo
-        lda _sq_hi,x
-        sbc _sq_hi,y
-        rts
-@big:   lda _sq_lo+256,x
-        sec
-        sbc _sq_lo,y
-        sta plo
-        lda _sq_hi+256,x
-        sbc _sq_hi,y
+@hi:    lda _sq_hi,y
+        sbc _sq_hi,x
         rts
 .endproc
 

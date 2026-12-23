@@ -74,19 +74,21 @@ snap:   .res 1
         rts
 .endproc
 
-; v = AX >> Y, with its sign. Returns A = the low byte
-.proc asr
-        sta v
-        txa
-@bit:   cmp #$80
+; v = A:v >> n, with its sign. Returns A = the low byte, keeps Y
+.macro SHIFT
+        cmp #$80
         ror a
         ror v
-        dey
-        bne @bit
+.endmacro
+asr6:   SHIFT
+asr5:   SHIFT
+asr4:   SHIFT
+asr3:   SHIFT
+asr2:   SHIFT
+asr1:   SHIFT
         sta v+1
         lda v
         rts
-.endproc
 
 .macro ADDV to                  ; to += v
         clc
@@ -110,35 +112,31 @@ snap:   .res 1
 
 .proc follow_player
         lda _fl_vx              ; tx = where it is in 0.7 s:
-        ldx _fl_vx+1            ; x + (vx >> 4) + (vx >> 7)
-        ldy #4
-        jsr asr
+        sta v                   ; x + (vx >> 4) + (vx >> 7)
+        lda _fl_vx+1
+        jsr asr4
         clc
         adc _fl_x
         sta tx
         lda v+1
         adc _fl_x+1
         sta tx+1
-        lda v
-        ldx v+1
-        ldy #3
-        jsr asr
+        lda v+1
+        jsr asr3
         ADDV tx
 
         lda _fl_vy              ; ty = y + (vy >> 6) + (vy >> 7)
-        ldx _fl_vy+1
-        ldy #6
-        jsr asr
+        sta v
+        lda _fl_vy+1
+        jsr asr6
         clc
         adc _fl_y
         sta ty
         lda v+1
         adc _fl_y+1
         sta ty+1
-        lda v
-        ldx v+1
-        ldy #1
-        jsr asr
+        lda v+1
+        jsr asr1
         ADDV ty
 
         lda _fl_ground
@@ -213,10 +211,9 @@ snap:   .res 1
         inc near                ; where the bomb is in 0.3 s, two thirds
                                 ; down the view
         lda _pr_vxl,y
-        ldx _pr_vxh,y
-        ldy #5
-        jsr asr
-        ldy _cam_bomb
+        sta v
+        lda _pr_vxh,y
+        jsr asr5
         clc
         adc _pr_xl,y
         sta tx
@@ -224,10 +221,9 @@ snap:   .res 1
         adc _pr_xh,y
         sta tx+1
         lda _pr_vyl,y
-        ldx _pr_vyh,y
-        ldy #5
-        jsr asr
-        ldy _cam_bomb
+        sta v
+        lda _pr_vyh,y
+        jsr asr5
         clc
         adc _pr_yl,y
         sta ty
@@ -289,40 +285,33 @@ snap:   .res 1
         sta y4+1
         jmp @ground
 
-@glide: ldy #3                  ; an eighth of the way, or a quarter
-        lda near
-        beq :+
-        dey
-:       lda tx
+@glide: lda tx                  ; an eighth of the way, or a quarter
         sec
         sbc x4
-        pha
+        sta v
         lda tx+1
         sbc x4+1
-        tax
-        pla
-        jsr asr
+        ldy near
+        bne :+
+        SHIFT
+:       jsr asr2
         ADDV x4
-        ldy #3
-        lda near
-        beq :+
-        ldy #1
-:       lda ty
+        lda ty                  ; an eighth, or half of it
         sec
         sbc y4
-        pha
+        sta v
         lda ty+1
         sbc y4+1
-        tax
-        pla
-        jsr asr
+        ldy near
+        bne :+
+        SHIFT
+        SHIFT
+:       jsr asr1
         ADDV y4
-        lda near
+        ldy near
         bne @ground
-        lda v                   ; + 1/32
-        ldx v+1
-        ldy #2
-        jsr asr
+        lda v+1                 ; + 1/32
+        jsr asr2
         ADDV y4
 
 @ground:

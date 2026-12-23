@@ -53,9 +53,12 @@ cwidth:   .res 1
 cheight:  .res 1
 cfirst:   .res 1
 clast:    .res 1
+skyto = cheight                 ; the first row of the world that is not empty here
+prow  = crow                    ; the row being patched
 
 .segment "BSS"
 back:     .res 1                ; 0: draw into A, 1: into B
+lead:     .res 72               ; the empty rows at the top of the band, for 16 columns
 cl_x:     .res 2                ; cloud arrays
 cl_xh:    .res 2
 cl_y:     .res 2
@@ -128,6 +131,47 @@ p10hi:  .byte >10000, >1000, >100, >10
         sta cld_s+1
         lda cl_s+1
         sta cld_s+2
+
+        ; the empty rows at the top of the band. In flight they only become
+        ; more: craters empty cells, no rubble is higher than its building
+        lda _at_map
+        sta src
+        lda _at_map+1
+        sta src+1
+        lda #0
+        sta crow
+@block: lda #16
+        sta cnt
+        lda MF+3
+        sta cfirst
+@column:
+        ldy #0
+        lda (src),y
+        tay
+        ldx #0
+@down:  cpx cfirst
+        bcs @right
+        lda _at_row_lo,x
+        sta dst
+        lda _at_row_hi,x
+        sta dst+1
+        inx
+        lda (dst),y
+        beq @down
+        dex
+        stx cfirst
+@right: inc src
+        bne :+
+        inc src+1
+:       dec cnt
+        bne @column
+        ldx crow
+        lda cfirst
+        sta lead,x
+        inx
+        stx crow
+        cpx #72                 ; what is right of the world does not matter
+        bne @block
         rts
 .endproc
 
@@ -135,13 +179,14 @@ p10hi:  .byte >10000, >1000, >100, >10
 
 ; What each row of a buffer holds: 0 nothing but sky, 2 nothing but deep
 ; soil, anything else: other things, overlays too (they mark their rows).
-.macro BLIT name, screen, st, name_key, name_deep
+.macro BLIT name, screen, st, name_key, name_deep, name_top
 .segment "BSS"
 name_key: .res 1                ; the row the code below is patched for
 name_deep: .res 1               ; the screen row where it stops, if not ROWS
+name_top: .res 1                ; the screen row where it began last time
 .segment "CODE"
 .proc name
-        lda MF+2                ; rows of plain sky at the top of the view
+        lda skyto               ; rows of plain sky at the top of the view
         sec
         sbc row
         bcs :+
@@ -246,23 +291,25 @@ band:   clc                     ; map + col -> the ldx below
 ; one source per screen row, from row tmp on
 patch:  sta name_key
         sty name_deep
-        lda tmp
+        lda MF+2                ; from the band's first row on, empty or not
+        sec
+        sbc row
+        bcs :+
+        lda #0
+:       sta prow
         asl a
-        adc tmp
+        adc prow
         asl a
         tax                     ; offset into the unrolled code
-        adc #<cells
-        sta start+1
-        lda #>cells
-        adc #0
-        sta start+2
         lda row
         clc
-        adc tmp
+        adc prow
         sec
         sbc MF+2                ; band row of the first of them
         sta cnt
-@patch: ldy tmp
+        lda tmp
+        sta name_top
+@patch: ldy prow
         cpy name_deep
         beq @stop
         ldy cnt
@@ -274,7 +321,7 @@ patch:  sta name_key
         sta cells+1,x
         lda _at_row_hi,y
         sta cells+2,x
-        ldy tmp
+        ldy prow
         lda #1
         bne @mark               ; always
 @deep:  lda #$A9                ; lda #char / nop
@@ -283,11 +330,13 @@ patch:  sta name_key
         sta cells+1,x
         lda #$EA
         sta cells+2,x
-        ldy tmp
+        ldy prow
         lda #2
-@mark:  sta st,y
-        inc cnt
-        inc tmp
+@mark:  cpy tmp                 ; the empty ones have been cleared
+        bcc :+
+        sta st,y
+:       inc cnt
+        inc prow
         txa
         clc
         adc #6
@@ -302,7 +351,24 @@ patch:  sta name_key
         lda #>colend
         sta cells+2,x
 
-draw:   ldy #COLS-1
+draw:   ldx tmp
+@seen:  cpx name_top            ; rows that were empty last time
+        bcs :+
+        lda #1
+        sta st,x
+        inx
+        bne @seen
+:       lda tmp
+        sta name_top
+        asl a
+        adc tmp
+        asl a
+        adc #<cells
+        sta start+1
+        lda #>cells
+        adc #0
+        sta start+2
+        ldy #COLS-1
 mapsrc: ldx $FFFF,y
 start:  jmp $FFFF
 cells:  .repeat ::ROWS, I
@@ -316,8 +382,8 @@ colend: dey
 .endproc
 .endmacro
 
-        BLIT blit_a, SCREEN_A, rowst, blit_a_key, blit_a_deep
-        BLIT blit_b, SCREEN_B, rowst+32, blit_b_key, blit_b_deep
+        BLIT blit_a, SCREEN_A, rowst, blit_a_key, blit_a_deep, blit_a_top
+        BLIT blit_b, SCREEN_B, rowst+32, blit_b_key, blit_b_deep, blit_b_top
 
 ; void view_draw(void)
 .proc _view_draw
@@ -356,6 +422,46 @@ colend: dey
         ror a
         sta row
 
+        lda MF+2                ; how many of the band's rows are empty here?
+        sta skyto
+        sec
+        sbc row
+        bcc :+
+        cmp #ROWS
+        bcs @far
+:       lda col+1               ; the view covers three blocks of 16 columns
+        asl a
+        asl a
+        asl a
+        asl a
+        sta tmp
+        lda col
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        ora tmp
+        tax
+        lda lead,x
+        cmp lead+1,x
+        bcc :+
+        lda lead+1,x
+:       cmp lead+2,x
+        bcc :+
+        lda lead+2,x
+:       sta tmp
+        lda col
+        and #15
+        cmp #10                 ; or four
+        lda tmp
+        bcc :+
+        cmp lead+3,x
+        bcc :+
+        lda lead+3,x
+:       clc
+        adc skyto
+        sta skyto
+@far:
         lda back
         bne @b
         lda #$02                ; screen $C000, charset $C800

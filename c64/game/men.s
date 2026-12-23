@@ -761,10 +761,19 @@ out:    tya
         rts
 :       lda #1                  ; OV_DARK
         sta _ov_role
+        lda #0
+        sec
+        sbc _view_x+1
+        sta near+1
         ldx #0
-loop:   cpx _so_n
-        bcs out
-        lda _so_xl,x            ; in the view?
+        cpx _so_n
+        bcc loop
+        rts
+loop:   lda _so_xh,x            ; roughly in the view? The carry is clear
+near:   adc #0                  ; minus the view's
+        cmp #3
+        bcs next
+        lda _so_xl,x            ; exactly?
         sec
         sbc _view_x
         tay
@@ -776,8 +785,9 @@ loop:   cpx _so_n
         cpy #<320
         bcc shown
 next:   inx
-        bne loop
-out:    rts
+        cpx _so_n
+        bcc loop
+        rts
 
 shown:  stx man
         lda _so_xl,x

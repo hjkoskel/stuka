@@ -697,6 +697,8 @@ def main():
         if t["top"] * 8 - cloud_bottom < 176:
             sys.exit("mkmission.py: clouds and ground are too close: %d px" % (t["top"] * 8 - cloud_bottom))
 
+        if len(t["map"]) > 72 * 16:                         # game/view.s: lead, game/ground.s: map_lo
+            sys.exit("mkmission.py: %d characters are too wide" % len(t["map"]))
         used, nr = len(t["cols"]), t["rows"]
         terrain_cols = t["cols"]
         types = [s.strip()[1:-1] for s in open("../data/units.txt") if s.startswith("[")]

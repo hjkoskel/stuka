@@ -212,11 +212,10 @@ grav:   .res 2
         lda u+1
         adc d+1
         sta t+1
-        ldx #3                  ; u = 8d, 16d
-@shl:   asl u
+        .repeat 3               ; u = 8d, 16d
+        asl u
         rol u+1
-        dex
-        bne @shl
+        .endrepeat
         lda u                   ; (19d + 16) >> 5
         clc
         adc t
@@ -230,13 +229,19 @@ grav:   .res 2
         sta t
         bcc :+
         inc t+1
-:       ldx #5
-@shr:   lda t+1
-        cmp #$80
-        ror t+1
-        ror t
+:       ldx #0                  ; that is << 3 and one byte down
+        lda t+1
+        bpl :+
         dex
-        bne @shr
+:       stx negate
+        .repeat 3
+        asl t
+        rol a
+        rol negate
+        .endrepeat
+        sta t
+        lda negate
+        sta t+1
         lda u+1                 ; 16d -> 8d
         cmp #$80
         ror u+1

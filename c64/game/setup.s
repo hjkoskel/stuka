@@ -17,7 +17,7 @@
         .export _at_map, _at_chars, _at_flags, _at_height_lo, _at_height_hi
         .export _at_row_lo, _at_row_hi
         .export _fx_start, _aa_start
-        .import _view_tables, _ground_y, _dust_start, _ov_start
+        .import _view_tables, _ground_y, _dust_start, _ov_start, _map_lo, _map_hi
         .import _fx_frames, _fx_smoke, _fx_flag, _flag_x, _flag_y
         .import _opt_aa, _gn_n, _gn_unit, _gn_first, _gn_aim, _gn_burst, _gn_kind
         .import _gn_crew, _gn_x, _gn_y, _gn_time, _aa_mount, _aa_burst
@@ -170,6 +170,20 @@ out:    rts
         clc
         adc #>MISSION
         sta _at_map+1
+        sta _map_hi
+        lda _at_map
+        sta _map_lo
+:       lda _map_lo,x           ; X is 0
+        clc
+        adc #32
+        sta _map_lo+1,x
+        lda _map_hi,x
+        adc #0
+        sta _map_hi+1,x
+        inx
+        cpx #35
+        bne :-
+        ldx #0
         lda FLAGS
         sta _at_flags
         lda FLAGS+1

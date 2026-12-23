@@ -8,7 +8,7 @@
 
         .setcpu "6502"
         .macpack longbranch
-        .export _ground_y, _ground_type, _ground_hit_at
+        .export _ground_y, _ground_type, _ground_hit_at, _map_lo, _map_hi
         .exportzp _g_x, _g_y
         .import _world_w, _band_y, _band_rows, _at_map, _at_chars, _at_flags
         .import _at_height_lo, _at_height_hi, _at_row_lo, _at_row_hi
@@ -17,51 +17,49 @@
 _g_x:   .res 2
 _g_y:   .res 2
 ptr:    .res 2
-colid:  .res 1
 xlow:   .res 1
 
 .segment "BSS"
 cell:   .res 1                  ; the character there
+_map_lo: .res 36                ; the place in the map for each 256 px
+_map_hi: .res 36
 
-.segment "CODE"
+.segment "LOWCODE"              ; fills the hole before the squares
 
-; AX = world x -> Y = colid = column, xlow = low byte of the clamped x
+; AX = world x -> Y = column, xlow = low byte of the clamped x
 .proc column
-        cpx #$80
+        cpx _world_w+1
+        bcs @edge
+@in:    sta xlow
+        lsr a
+        lsr a
+        lsr a
+        tay
+        lda _map_lo,x
+        sta ptr
+        lda _map_hi,x
+        sta ptr+1
+        lda (ptr),y
+        tay
+        rts
+@edge:  bne @out
+        cmp _world_w
+        bcc @in
+@out:   cpx #$80
         bcc @right
         lda #0                  ; left of the world
         tax
-@right: cpx _world_w+1
-        bcc @in
-        bne @out
-        cmp _world_w
-        bcc @in
-@out:   lda _world_w            ; right of it: the last pixel
+        beq @in
+@right: lda _world_w            ; right of it: the last pixel
         sec
         sbc #1
         ldx _world_w+1
         bcs @in
         dex
-@in:    sta xlow
-        stx ptr+1
-        lsr ptr+1
-        ror a
-        lsr ptr+1
-        ror a
-        lsr ptr+1
-        ror a
-        clc
-        adc _at_map
-        sta ptr
-        lda ptr+1
-        adc _at_map+1
-        sta ptr+1
-        ldy #0
-        lda (ptr),y
-        sta colid
-        tay
-        rts
+        bcc @in                 ; always
 .endproc
+
+.segment "CODE"
 
 ; after column: A = height below the band's top
 .proc height

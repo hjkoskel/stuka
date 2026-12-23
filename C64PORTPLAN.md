@@ -2284,8 +2284,11 @@ drawn after the world's more expensive turn.
 | - quiet flight (`m7bf`, `m7home`) | 40 ms | 22-23 ms |
 | - the most crowded place (`m5dense`) | 63 ms | 39 ms |
 | Pictures not on the screen for exactly 2 frames | 856 of 8 400 | 837 |
-| Late ticks | 1 285 | 1 223 |
+| Late ticks | about 1 800 | 1 757 |
 | Lost frames | 174 | 172 |
+
+(The late ticks were first given as 1 285 and 1 223: the game's counter has 8 bits, and two
+scenes went past 255. `vicedrive.py` counts them itself since §38.)
 
 Cost: 169 B, about 200 cycles per tick. The wait for the next tick (0-40 ms after the
 stick moves) comes on top, before and now.
@@ -2293,3 +2296,50 @@ stick moves) comes on top, before and now.
 `make profile` prints the lag and the uneven pictures. A tick begins at `_game_world` for
 the tools. The host program stops if `fi_n` is not the number of fighters; that found two
 recordings (`m7home`, `m7leave`) whose pokes no longer fitted.
+
+## 38. Crowded scenes (done)
+
+The game rules, the pictures and the delay between stick and picture were not to change; only
+the cycles. What was done, in the order of what it saves:
+
+- **Interrupts** (`irq.s`): 4 900 to 3 300 cycles per tick. The gap under the view waited for
+  its lines in one long interrupt; now there are three short ones (lines 213, 221, 224). The
+  sprites' registers go to the VIC once per picture, not in both frames, and of the
+  parameter block only what is used is copied.
+- **Empty rows** (`view.s`): the top rows of the terrain's band are often sky all across the
+  view (2 to 4 rows on average, 350 cycles each). `lead` has the number of empty rows for
+  each block of 16 columns, made when the mission starts. In flight they only become
+  more: craters empty cells, and no rubble, nor a field that a fighter has left, is higher than
+  what stood there (checked for all 14 missions).
+- **Soldiers** (`men.s`): one comparison of the high bytes drops most of those outside the
+  view: 20 cycles each, not 36.
+- **Ground** (`ground.s`): `map_lo/hi`, the map's address for each 256 px: 48 cycles per
+  lookup, not 76.
+- **Multiplication** (`math.s`): 50 cycles, not 60. The table of squares begins a page
+  (`SQUARES` in `cfg/stuka64.cfg`), and its low address byte is the first factor. The hole
+  between the raster code and the table holds `column` of `ground.s` (`LOWCODE`).
+- **Camera, acceleration, rounds**: shifts without loops, no reading back what was just written.
+
+The colour splits have their three colours ready in the code (`next_irq` puts them there), so
+that the second and the third are written 4 and 6 cycles earlier in the line.
+
+| `make profile`, 25 scenes | Before | Now |
+|---|---|---|
+| Lost frames | 172 | 101 |
+| Pictures left out | 324 | 176 |
+| Pictures not on the screen for exactly 2 frames, of 8 400 | 839 | 482 |
+| Late ticks | 1 757 | 1 313 |
+| From the stick to the picture, average | 30.0 ms | 28.2 ms |
+
+A scene costs 500 to 4 500 cycles per tick less, but for `m4cannon`: 178 more, because it now
+leaves out 7 pictures instead of 14 and draws the others. The worst one is still too much for
+the C64: `m5men`, with the most soldiers, needs 42 600 of 39 312 cycles (46 500 before);
+there the game slows down.
+
+Checked: 44 recordings the same as the C reference; 562 whole pictures with their sprites
+against the version before: 2 differ, by one and by three pixels on the line of a colour split
+(the VIC's grey dots). `check-view` on all 14 missions: grey dots in 2 of 3 122 pictures, before
+and now.
+
+A mission can be 1 152 characters wide at most (`mkmission.py` checks it; the widest is 4-02
+with 1 125). Memory: 395 B free for code, 740 B for code and variables. HICODE1 is full.

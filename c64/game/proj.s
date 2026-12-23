@@ -76,8 +76,9 @@ first:  .byte 0, 26, 14, 14
 behind: .byte 14, 32, 26, 26
 .segment "HICODE2"
 
-; adds the signed 8.8 value at lo,hi (Y = its sign) to a 16.8 position
-.macro ADDPOS f, l, h, lo, hi
+; adds the signed 8.8 value at lo,hi (Y = its sign) to a 16.8 position; the
+; new one goes to pos, too
+.macro ADDPOS f, l, h, lo, hi, pos
         clc
         lda f,x
         adc lo
@@ -85,9 +86,15 @@ behind: .byte 14, 32, 26, 26
         lda l,x
         adc hi
         sta l,x
+        .ifnblank pos
+        sta pos
+        .endif
         tya
         adc h,x
         sta h,x
+        .ifnblank pos
+        sta pos+1
+        .endif
 .endmacro
 
 ; Y = 0 or $FF: the sign of a value whose high byte is at hi
@@ -226,9 +233,9 @@ move:  lda _pr_type,x
         sta _g_x
         lda _pr_xh,x
         sta _g_x+1
-        lda _pr_yl,x
+        lda sy+1
         sta _g_y
-        lda _pr_yh,x
+        lda sy+2
         sta _g_y+1
         jsr _ground_hit_at
         ldx pi
@@ -262,15 +269,9 @@ near:  stx pi                  ; in 1, 2 or 4 steps, each tested
         ldy #4
 @set:  sty cnt
 step:  SIGN sx+1
-        ADDPOS _pr_xf, _pr_xl, _pr_xh, sx, sx+1
-        sta _g_x+1
-        lda _pr_xl,x
-        sta _g_x
+        ADDPOS _pr_xf, _pr_xl, _pr_xh, sx, sx+1, _g_x
         SIGN sy+1
-        ADDPOS _pr_yf, _pr_yl, _pr_yh, sy, sy+1
-        sta _g_y+1
-        lda _pr_yl,x
-        sta _g_y
+        ADDPOS _pr_yf, _pr_yl, _pr_yh, sy, sy+1, _g_y
         lda _pr_type,x
         cmp #ENEMY
         bcc @test

@@ -16,8 +16,8 @@
 ;   227..250  HUD, 25-row mode, YSCROLL = 3, matrix rows 21..23
 ;   line 215  YSCROLL = 7 + invalid mode forces a badline for every Y, so
 ;             the VIC has used exactly 21 rows when row 20 ends at 222.
-;   line 222  YSCROLL = 0: no badline on 222.
-;   line 223  YSCROLL = 3: the next badline is 227, row 21.
+;   line 221  YSCROLL = 3 (after 219, before 223, which would be badlines):
+;             the next badline is 227, row 21.
 ;   end of line 226: valid mode, at a fixed cycle (dejitter_write).
 ; Polls wait for "line reached or passed", never for equality: with sprite
 ; DMA and a badline an equality poll can miss the line.
@@ -27,6 +27,7 @@
 ; row. So the IRQ vector points to a jmp at $00FB.
 
         .setcpu "6502"
+        .macpack longbranch
         .export _hw_init, _hw_sync, _hw_wait_tick, _tick_input, tick_input_done
         .export _late_ticks, _lost_frames, _hw_wait_flip, flip_free, frame_count
         .export _hw_wait_input, input_need, hw_drawn
@@ -84,7 +85,7 @@ view_active: .res 1
 last_frame:  .res 1             ; when this tick was due to start
 flip_due:    .res 1             ; its picture: 2 frames later (view_flip)
 _pend:       .res P_SIZE
-act:         .res P_SIZE
+act:         .res P_SPR_EN       ; no sprites: they go to the VIC at once
 prev:        .res 1
 _late_ticks: .res 1
 _lost_frames: .res 1
@@ -294,21 +295,20 @@ irq_exit:
         pla
         rti
 
-; two lines above a colour split
+; two lines above a colour split. next_irq put the values in: with many sprites
+; on the line there is hardly time in the border, and the main program may have
+; held the interrupt back
 .proc irq_split
-        ldx split_i
-        ldy act+P_LINE,x
-        dey
-        lda act+P_S21,x
+line:   ldy #0
+c21:    ldx #0
+c22:    lda #0
 @wait:  cpy $D012
         bcs @wait
         same_page @wait, *
-        sta $D021
-        lda act+P_S22,x
+        stx $D021
         sta $D022
-        lda act+P_S23,x
+c23:    lda #0
         sta $D023
-        inc split_i
         cpy #GAP_IRQ-3          ; too late for a gap interrupt: go on there
         bcs irq_gap
         jsr next_irq
@@ -342,33 +342,39 @@ irq_exit:
         sta $D018
         lda #0
         sta $D021
+        lda #GAP_START+6
+        ldx #<irq_row
+        ldy #>irq_row
+irq_next:                       ; A = its line, Y:X = the handler
+        sta $D012
+        stx irq_vec
+        sty irq_vec+1
+        jmp irq_exit
+.endproc
+irq_next = irq_gap::irq_next
 
-        lda #MODE_INVALID
-        ldx #GAP_START+7-1
-@w2:    cpx $D012
-        bcs @w2
-        same_page @w2, *
-        sta $D011
+; line 221: 220 to 222 is where YSCROLL can become 3 without a badline
+.proc irq_row
         lda #MODE_INVALID|3
-        ldx #GAP_START+8-1
-@w3:    cpx $D012
-        bcs @w3
-        same_page @w3, *
         sta $D011
+        lda #HUD_TOP-3
+        ldx #<irq_hud
+        ldy #>irq_hud
+        bne irq_next            ; always
+.endproc
+
+; line 224: a line early, for when the main program holds interrupts back
+.proc irq_hud
         ldy #MODE_VALID|3
         ldx #HUD_TOP-2
 @w4:    cpx $D012
         bcs @w4
         same_page @w4, *
         jsr dejitter_write
-
         lda #BOTTOM_LINE
-        sta $D012
-        lda #<irq_bottom
-        sta irq_vec
-        lda #>irq_bottom
-        sta irq_vec+1
-        jmp irq_exit
+        ldx #<irq_bottom
+        ldy #>irq_bottom
+        bne irq_next            ; always
 .endproc
 
 ; ---- from here on nothing is timed
@@ -376,20 +382,51 @@ irq_exit:
 .proc irq_bottom
         inc frame_count
         lda view_active
-        beq @input
+        jeq @input
         lda _flip_req           ; not before it is due: every tick
-        beq @noflip             ; shows for 2 frames
+        jeq @noflip             ; shows for 2 frames
         lda frame_count
         sec
         sbc flip_due
-        bmi @noflip
-        ldx #P_SIZE-1
-@copy:  lda _pend,x
+        jmi @noflip
+        ldx #P_NSPLIT           ; what the interrupts change on the way down
+@copy:  lda _pend,x             ; must be put back in the second frame, too
         sta act,x
         dex
         bpl @copy
-        lda #0
-        sta _flip_req
+        ldx _pend+P_NSPLIT
+        beq @sprites
+@split: lda _pend+P_LINE-1,x
+        sta act+P_LINE-1,x
+        lda _pend+P_S21-1,x
+        sta act+P_S21-1,x
+        lda _pend+P_S22-1,x
+        sta act+P_S22-1,x
+        lda _pend+P_S23-1,x
+        sta act+P_S23-1,x
+        dex
+        bne @split
+@sprites:
+        stx _flip_req
+        ldx #15                 ; the sprites stay: once is enough
+@xy:    lda _pend+P_SPR_XY,x
+        sta $D000,x
+        dex
+        bpl @xy
+        lda _pend+P_SPR_MSB
+        sta $D010
+        lda _pend+P_SPR_BIG
+        sta $D017
+        sta $D01D
+        lda _pend+P_SPR_EN
+        sta $D015
+        lda _pend+P_SPR_MC
+        sta $D01C
+        ldx #5
+@col:   lda _pend+P_SPR_COL,x
+        sta $D029,x
+        dex
+        bpl @col
 @noflip:
         lda act+P_D011
         sta $D011
@@ -403,25 +440,6 @@ irq_exit:
         sta $D022
         lda act+P_D023
         sta $D023
-        ldx #15
-@xy:    lda act+P_SPR_XY,x
-        sta $D000,x
-        dex
-        bpl @xy
-        lda act+P_SPR_MSB
-        sta $D010
-        lda act+P_SPR_BIG
-        sta $D017
-        sta $D01D
-        lda act+P_SPR_EN
-        sta $D015
-        lda act+P_SPR_MC
-        sta $D01C
-        ldx #5
-@col:   lda act+P_SPR_COL,x
-        sta $D029,x
-        dex
-        bpl @col
         lda #0
         sta split_i
         jsr next_irq
@@ -439,9 +457,18 @@ irq_exit:
         ldx split_i
         cpx act+P_NSPLIT
         bcs @gap
-        lda act+P_LINE,x
-        sbc #1                  ; carry is clear: line - 2
-        sta $D012
+        inc split_i
+        lda act+P_S21,x
+        sta irq_split::c21+1
+        lda act+P_S22,x
+        sta irq_split::c22+1
+        lda act+P_S23,x
+        sta irq_split::c23+1
+        ldy act+P_LINE,x
+        dey
+        sty irq_split::line+1
+        dey
+        sty $D012
         lda #<irq_split
         ldx #>irq_split
         bne @set
