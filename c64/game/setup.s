@@ -56,6 +56,10 @@ FLAG    = $F780
 GUN     = 16                    ; the first type of gun (units64.h)
 LEFT    = $04                   ; UF_LEFT
 
+.segment "LOWBSS"
+_at_row_lo: .res 16
+_at_row_hi: .res 16
+
 .segment "BSS"
 _view_dark: .res 1
 _pale_y: .res 2
@@ -76,8 +80,6 @@ _at_chars: .res 2
 _at_flags: .res 2
 _at_height_lo: .res 4
 _at_height_hi: .res 4
-_at_row_lo: .res 16
-_at_row_hi: .res 16
 
 .segment "RODATA"
 ; the next darker colour by luminance

@@ -93,7 +93,10 @@ static u8 keys(void) {
     if ((k & KEY_Q) && (paused || ms_result))
         g_over = 1;
     if (ms_result && in_presses) {
-        if (pl_dead ? pl_dead >= 60 && !ms_lost : fl_ground && !fl_speed)
+        if (pl_dead) {
+            if (pl_dead >= 60 && !ms_lost)
+                g_over = 1;
+        } else if (fl_ground && !fl_speed)
             g_over = 1;
     }
     return paused | g_over;
@@ -140,6 +143,7 @@ void game_tick(void) {
 
 void game_draw(void) {
     s8 dy;
+    u8 dark, fade = 0;
     if (in_late == 2 || paused) {       /* rather fewer pictures than a slower game */
         g_busy = 0;
         return;
@@ -147,7 +151,18 @@ void game_draw(void) {
     hw_wait_flip();
     /* the PC's light is (256 - blackout) / 256: three darker steps, and
        black only near the end */
-    view_fade(pl_dead || fl_blackout < 48 ? 0 : fl_blackout < 112 ? 1 : fl_blackout < 190 ? 2 : fl_blackout < 236 ? 3 : 4);
+    if (!pl_dead) {
+        dark = fl_blackout > 255 ? 255 : (u8)fl_blackout;
+        if (dark >= 48)
+            ++fade;
+        if (dark >= 112)
+            ++fade;
+        if (dark >= 190)
+            ++fade;
+        if (dark >= 236)
+            ++fade;
+    }
+    view_fade(fade);
     view_x = cam_x;
     view_y = cam_y;
     dy = fx_shake_dy();

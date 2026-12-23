@@ -1403,6 +1403,7 @@ slower: sta t0
 
 ; A = dx, dy's bearing from the Stuka, which it points to: the angle above
 ; the tail line, toward its top; + 128
+.segment "HICODE2"
 .proc bearing
         jsr direction           ; both turned by half a circle
         sec
@@ -1415,6 +1416,7 @@ slower: sta t0
 :       eor #$80
         rts
 .endproc
+.segment "CODE"
 
 ; Z clear if the Stuka's gunner can fire
 .proc gunner_ready

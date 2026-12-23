@@ -15,7 +15,7 @@ for k in ("GAP", "IRQCODE", "CODE", "RODATA", "DATA", "BSS", "ZPVARS", "MENU", "
     if k in segs:
         a, b = segs[k]
         print("  %-8s $%04X-$%04X %6d" % (k, a, b, b - a + 1))
-for k, end in (("GAP", 0x0900), ("PAGE2", 0x0400), ("LOWBSS", 0x0800), ("FLIGHT", 0xA000 - STACK),
+for k, end in (("GAP", 0x0900), ("PAGE1", 0x01B8), ("PAGE2", 0x0400), ("LOWBSS", 0x0800), ("FLIGHT", 0xA000 - STACK),
                ("HICODE1", 0xF780), ("HICODE2", 0xFFFA)):
     print("  %-8s $%04X-$%04X %6d, free %d" % (k, *segs[k], segs[k][1] - segs[k][0] + 1, end - 1 - segs[k][1]))
 if segs["IRQCODE"][0] != 0x0900:
@@ -26,7 +26,7 @@ print("  free in the menu's three parts: %d, %d, %d" % (
 print("  free for START: %d" % (0xC80 - size(".start")))
 # until the start, what goes above $F000 lies behind the code instead
 images = symbol("__HICODE2_LOAD__") + segs["HICODE2"][1] - segs["HICODE2"][0] + 1
-print("  free for code: %d (load images end at $%04X)" % (0x9D00 - images, images))
+print("  free for code: %d (load images end at $%04X)" % (0xA000 - images, images))
 print("  free for code and variables: %d" % (0x9D00 - 1 - segs["BSS"][1]))
 # the library's part that is loaded with the menu (tools/menulib.py)
 users, now = set(), ""

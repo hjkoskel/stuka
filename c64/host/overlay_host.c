@@ -103,6 +103,10 @@ void ov_dot(void) {
     dot();
 }
 
+int ov_dot_host(void) {
+    return dot() != 0;
+}
+
 void ov_dot2(void) {
     u16 g = dot();
     int shift = 6 - ((g_x - (view_x & ~7)) & 6);

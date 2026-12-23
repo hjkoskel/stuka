@@ -76,9 +76,8 @@ first:  .byte 0, 26, 14, 14
 behind: .byte 14, 32, 26, 26
 .segment "HICODE2"
 
-; adds the signed 8.8 value at lo,hi (Y = its sign) to a 16.8 position; the
-; new one goes to pos, too
-.macro ADDPOS f, l, h, lo, hi, pos
+; adds the signed 8.8 value at lo,hi (Y = its sign) to a 16.8 position
+.macro ADDPOS f, l, h, lo, hi
         clc
         lda f,x
         adc lo
@@ -86,14 +85,31 @@ behind: .byte 14, 32, 26, 26
         lda l,x
         adc hi
         sta l,x
-        .ifnblank pos
-        sta pos
-        .endif
         tya
         adc h,x
         sta h,x
-        .ifnblank pos
+.endmacro
+
+; adds the step at s (8.8, and its sign) to a 16.8 position, and puts the new
+; one into pos and pos2
+.macro STEP f, l, h, s, pos, pos2
+        clc
+        lda f,x
+        adc s
+        sta f,x
+        lda l,x
+        adc s+1
+        sta l,x
+        sta pos
+        .ifnblank pos2
+        sta pos2
+        .endif
+        lda h,x
+        adc s+2
+        sta h,x
         sta pos+1
+        .ifnblank pos2
+        sta pos2+1
         .endif
 .endmacro
 
@@ -267,34 +283,54 @@ near:  stx pi                  ; in 1, 2 or 4 steps, each tested
         bcc @set
         jsr halve
         ldy #4
-@set:  sty cnt
-step:  SIGN sx+1
-        ADDPOS _pr_xf, _pr_xl, _pr_xh, sx, sx+1, _g_x
-        SIGN sy+1
-        ADDPOS _pr_yf, _pr_yl, _pr_yh, sy, sy+1, _g_y
+@set:   sty cnt
+        ldy #0
+        lda sx+1
+        bpl :+
+        dey
+:       sty sx+2
+        ldy #0
+        lda sy+1
+        bpl :+
+        dey
+:       sty sy+2
         lda _pr_type,x
         cmp #ENEMY
-        bcc @test
-        lda cnt                 ; theirs: the ground only at the end
+        bcs theirs
+ours:   STEP _pr_xf, _pr_xl, _pr_xh, sx, _g_x
+        STEP _pr_yf, _pr_yl, _pr_yh, sy, _g_y, veh_y
+        jsr _ground_hit_at
+        bne @hit
+        jsr veh_test
+        bne @hit
+        ldx pi
+        dec cnt
+        bne ours
+        jmp fall
+@hit:   ldx pi
+        jmp hit
+
+theirs: STEP _pr_xf, _pr_xl, _pr_xh, sx, _g_x
+        STEP _pr_yf, _pr_yl, _pr_yh, sy, _g_y
+        lda cnt                 ; the ground only at the end
         cmp #1
         bne plane
-@test:  jsr _ground_hit_at
+        jsr _ground_hit_at
         ldx pi
         tay
         bne hit
-        lda _pr_type,x
-        cmp #ENEMY
-        bcs plane
-        lda _pr_yl,x
-        sta veh_y
-        lda _pr_yh,x
-        sta veh_y+1
-        jsr veh_test
+plane:  lda #16                 ; our aircraft?
+        jsr within
+        bcs missed
+        txa
+        jsr _plane_hit
         ldx pi
         tay
-        bne hit
+        beq missed
+        lda #HIT_PLANE
+        bne hit                 ; always
 missed: dec cnt
-        bne step
+        bne theirs
 
 fall:  lda _pr_type,x
         cmp #SHELL              ; a fast one, for a short time
@@ -318,15 +354,6 @@ world:  lda _pr_xl,x            ; out of the world?
         jmp next
 gone:  jmp kill
 
-plane: lda #16                  ; our aircraft?
-        jsr within
-        bcs missed
-        txa
-        jsr _plane_hit
-        ldx pi
-        tay
-        beq missed
-        lda #HIT_PLANE
 hit:   ldy _hit_n              ; A = what
         cpy #MAXHITS
         bcs gone

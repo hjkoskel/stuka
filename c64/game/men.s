@@ -10,14 +10,14 @@
         .setcpu "6502"
         .macpack longbranch
         .export _men_start, _pl_men
-        .export _men_draw, _men_tick, _men_blast, _men_ready, _men_clear
+        .export _men_draw, _men_tick, _men_blast, _men_ready
         .export _so_n, _so_xl, _so_xh, _so_y, _so_st, _so_gun, _so_off, _so_t
         .import _ov_dot, _ov_col, _rng, _rng_to, _near_dist, _fx_dust, _rifle_fire
         .import _ground_y, _ground_type, _world_w, _sfx_at
         .import _pl_dead, _pl_dive, _pl_score, _snd_wail, _g_tick
         .import _fl_x, _fl_y, _gn_unit, _gn_x, _gn_first, _un_flags
         .import ov_stamp, ov_own, s40lo, s40hi
-        .export so_c0, so_c1, so_stale, low
+        .export so_c0, so_c1, so_c2, so_stale, low
         .importzp ov_now, ox, oy, backhi, mark
         .importzp _g_x, _g_y, _view_x, _ov_role, _nd_x, _nd_y
 
@@ -77,6 +77,13 @@ so_kx:  .res N                  ; for this place and state
 so_ks:  .res N
 so_stale: .res 1
 tmp2:   .res 1
+under2: .res 1                  ; what was there beside him
+at2:    .res 1                  ; and where, or 0
+
+.segment "PAGE1"                ; never cleared: they count when so_c0 is not 0
+so_c2:  .res N                  ; the character beside him, or 0: the rifle
+so_b2:  .res N
+so_at2: .res N                  ; its place from so_c1's
 
 .segment "CODE"
 
@@ -135,21 +142,9 @@ tmp2:   .res 1
         inc man
         bne @loop
 forget: jmp men_forget
-.endproc 
-.segment "CODE"
-                       ; falls through
-
-; no blasts
-.proc _men_clear
-        ldx #N_BANGS-1
-        lda #0
-:       sta ba_left,x
-        dex
-        bpl :-
-        sta ba_nxt
-        sta bangs
-        rts
 .endproc
+
+.segment "CODE"
 
 ; void __fastcall__ men_blast(u8 r), at g_x, g_y
 .proc _men_blast
@@ -750,7 +745,7 @@ out:    tya
 .endproc
 
 ; void men_draw(void). The pictures of those who stand still are kept: up to
-; two characters each, with ov_own = $80 + his number. Such a character is
+; three characters each, with ov_own = $80 + his number. Such a character is
 ; never drawn into; when ov_alloc() gives it away, so_c0 becomes 0.
 .proc _men_draw
         lda so_stale
@@ -790,19 +785,13 @@ next:   inx
         rts
 
 shown:  stx man
-        lda _so_xl,x
-        sta _g_x
-        lda _so_xh,x
-        sta _g_x+1
         lda _so_y,x
-        sta _g_y
         sec
         sbc oy
         tay
         lda #0
         sta whole
         lda #3                  ; 768
-        sta _g_y+1
         sbc oy+1
         bne @off
         cpy #172                ; at least his head
@@ -823,11 +812,11 @@ shown:  stx man
         lda s40hi-1,y
         ora backhi
         sta cell+1
-        lda _g_x
+        lda _so_xl,x
         sec
         sbc ox
         tay
-        lda _g_x+1
+        lda _so_xh,x
         sbc ox+1
         beq :+
         cpy #<312
@@ -855,8 +844,17 @@ shown:  stx man
         lda (cell),y
         cmp so_b0,x
         bne fresh
-        lda so_c1,x
-        beq one
+        lda so_c2,x             ; the end of his rifle
+        beq :+
+        lda col
+        clc
+        adc so_at2,x
+        tay
+        lda (cell),y
+        cmp so_b2,x
+        bne fresh
+:       lda so_c1,x
+        beq @side
         ldy col
         lda (cell),y
         cmp so_b1,x
@@ -869,6 +867,17 @@ shown:  stx man
         ldy row
         dey
         sta (mark),y
+@side:  lda so_c2,x             ; in one of these two rows
+        beq one
+        lda col
+        clc
+        adc so_at2,x
+        tay
+        lda so_c2,x
+        sta (cell),y
+        tay
+        lda ov_now
+        sta ov_stamp-OV,y
 one:    lda col
         clc
         adc #40
@@ -884,6 +893,7 @@ one:    lda col
 
 fresh:  lda #0
         sta so_c0,x
+        sta at2
         lda col                 ; what is there now
         clc
         adc #40
@@ -897,7 +907,7 @@ fresh:  lda #0
         and #7
         cmp #DEAD
         beq plain
-        lda _g_y
+        lda _so_y,x
         and #7
         cmp #4
         bcs plain
@@ -910,7 +920,15 @@ fresh:  lda #0
         lda #0
         sta whole
 
-plain:  lda _so_st,x
+plain:  lda _so_xl,x
+        sta _g_x
+        lda _so_xh,x
+        sta _g_x+1
+        lda _so_y,x
+        sta _g_y
+        lda #3
+        sta _g_y+1
+        lda _so_st,x
         and #7
         cmp #DEAD
         jeq dead
@@ -919,12 +937,12 @@ plain:  lda _so_st,x
         ldx man
         lda _so_st,x
         and #7
-        beq keep                ; he stands
+        jeq keep                ; he stands
         cmp #AIM
         beq rifle
         lda _g_x                ; every other step
         and #2
-        beq keep
+        jeq keep
         lda _so_y,x
         sta _g_y
         lda #3
@@ -954,14 +972,42 @@ left:   lda _g_x
         bcs dot
         dec _g_x+1
 dot:    ldx man
+        lda whole
+        beq draw
         lda _g_x
         eor _so_xl,x
         and #$F8
+        beq draw
+        ldy #1                  ; in the next cell: to the right or left,
+        lda _g_x
+        and #4
         beq :+
-        lda #0                  ; in the next cell: too much to remember
+        ldy #<-1
+:       lda _g_y                ; beside his head or his feet
+        eor _so_y,x
+        and #$F8
+        cmp #1
+        tya
+        bcs :+
+        adc #40
+:       sta at2
+        clc
+        adc col
+        tay
+        lda (cell),y
+        sta under2
+        jsr clean
+        bcc draw
+        lda #0
+        sta at2
         sta whole
-:       jsr _ov_dot
+draw:   jsr _ov_dot
         ldx man
+        bcc keep
+        lda at2                 ; nothing drawn there
+        beq keep
+        lda #0
+        sta whole
 
 keep:   lda whole               ; to use it again
         beq @next
@@ -975,6 +1021,7 @@ keep:   lda whole               ; to use it again
         sta tmp2
         lda #0
         sta so_c1,x
+        sta so_c2,x
         lda whole
         lsr a
         bcs :+
@@ -989,6 +1036,20 @@ keep:   lda whole               ; to use it again
         sta ov_own-OV,y
         lda tmp+1
         sta so_b1,x
+:       lda at2
+        beq :+
+        sta so_at2,x
+        clc
+        adc col
+        tay
+        lda (cell),y
+        sta so_c2,x
+        tay
+        txa
+        ora #$80
+        sta ov_own-OV,y
+        lda under2
+        sta so_b2,x
 :       ldy tmp2
         tya
         sta so_c0,x

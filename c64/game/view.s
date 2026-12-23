@@ -13,6 +13,7 @@
         .export _view_tables, _view_draw, _view_flip, _hud_num
         .exportzp _view_x, _view_y
         .export _hud_at, _hud_value, _hud_digits, _hud_colour, _hud_puts, back, s40lo, s40hi, rowst
+        .import _map_top
         .import _view_dark
         .import _trans_n, _trans_lo, _trans_hi, _trans_21, _trans_22, _trans_23
         .import _pend, _at_map, _at_row_lo, _at_row_hi
@@ -172,6 +173,17 @@ p10hi:  .byte >10000, >1000, >100, >10
         stx crow
         cpx #72                 ; what is right of the world does not matter
         bne @block
+        ldx #71                 ; two blocks are 256 px: for ground.s
+        ldy #35
+@two:   lda lead,x
+        dex
+        cmp lead,x
+        bcc :+
+        lda lead,x
+:       sta _map_top,y
+        dex
+        dey
+        bpl @two
         rts
 .endproc
 

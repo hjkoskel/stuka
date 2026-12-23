@@ -89,6 +89,7 @@ crew:   .res 1
 .endproc
 
 ; Y:A = |the word at dx + X|
+.segment "GAP"
 .proc abs16
         ldy dx+1,x
         lda dx,x
@@ -104,6 +105,7 @@ crew:   .res 1
         pla
 @out:   rts
 .endproc
+.segment "CODE"
 
 ; m_a, m_b = |dx|, |dy|, the larger in m_a; carry clear: they were swapped
 .proc sides

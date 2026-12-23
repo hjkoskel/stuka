@@ -10,8 +10,9 @@
 ;
 ; Memory: this at $0801, until the game comes; the picture on its way at $4000,
 ; shown from $C000 (colours) and $E000 (bitmap); the menu's second part with
-; the music at $C800; what loads the game at $C400. The game's file ends below
-; $9D00, where the menu's third part goes (cfg/stuka64.cfg).
+; the music at $C800; what loads the game at $C400. The game's file covers the
+; place of the menu's third part ($9D00, cfg/stuka64.cfg): that comes first, and
+; waits at $0400 (game/himem.s).
 
         .setcpu "6502"
         .export __LOADADDR__: absolute = 1
@@ -28,6 +29,8 @@ BITMAP  = $E000
 COLOURS = $D800
 CHROUT  = $FFD2
 GAME    = $080D
+MENU3   = $9D00
+WAIT    = $0400
 ROW     = 24*40
 CELLS   = 40
 
@@ -187,6 +190,21 @@ menu2_name: .byte "menu2", 0
 .segment "CODE"
 .proc load_game
         inc bar
+@menu3: lda #<menu3_name
+        ldx #>menu3_name
+        jsr _disk_load
+        beq @keep
+        lda #2                  ; a red border: is the disk there?
+        sta $D020
+        bne @menu3
+@keep:  lda MENU3,x             ; X is 0
+        sta WAIT,x
+        lda MENU3+$100,x
+        sta WAIT+$100,x
+        lda MENU3+$1C0,x
+        sta WAIT+$1C0,x
+        inx
+        bne @keep
 @game:  lda #<game_name
         ldx #>game_name
         jsr _disk_load
@@ -194,20 +212,13 @@ menu2_name: .byte "menu2", 0
 @menu:  lda #<menu_name
         ldx #>menu_name
         jsr _disk_load
-        beq @menu3
-        lda #2                  ; a red border: is the disk there?
+        beq @go
+        lda #2
         sta $D020
         bne @menu
 @bad:   lda #2
         sta $D020
         bne @game
-@menu3: lda #<menu3_name
-        ldx #>menu3_name
-        jsr _disk_load
-        beq @go
-        lda #2
-        sta $D020
-        bne @menu3
 @go:    sei                     ; the game goes on where this ends
         ldx #0
         stx $D01A

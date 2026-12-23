@@ -230,8 +230,19 @@ fold:   .res 1
 ; m_a = m_a / A, remainder in A. Keeps X
 .proc divide
         sta ta
-        lda #0
         ldy #16
+        lda _m_a+1
+        cmp ta
+        lda #0
+        bcs @bit
+        ldy #8                  ; the first 8 bits are 0
+        lda _m_a+1
+        pha
+        lda _m_a
+        sta _m_a+1
+        lda #0
+        sta _m_a
+        pla
 @bit:   asl _m_a
         rol _m_a+1
         rol a

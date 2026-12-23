@@ -115,6 +115,7 @@ whi:    .byte >work, >(work+24), >(work+48), >(work+72)
 
 .segment "CODE"
 
+.segment "START"
 .proc _veh_clear
         lda #0
         tax
@@ -142,6 +143,9 @@ whi:    .byte >work, >(work+24), >(work+48), >(work+72)
         bpl :-
         jmp drop_all
 .endproc
+
+.segment "CODE"
+.segment "START"
 .proc drop_all
         lda #NONE
         ldx #N-1
@@ -154,6 +158,7 @@ whi:    .byte >work, >(work+24), >(work+48), >(work+72)
         bpl :-
         rts
 .endproc
+.segment "CODE"
 
 ; void __fastcall__ veh_dirty(u16 col): the pictures there are out of date
 .proc _veh_dirty

@@ -139,8 +139,9 @@ void dust_draw(void) {
 }
 
 /* ---- soldiers */
-/* the characters of those who stand still are kept: up to two each */
-static struct { u8 c0, c1, b0, b1, kx, ks; } kept[N_MEN];
+/* the characters of those who stand still are kept: at his feet, at his head
+   (or 0), and one beside them (or 0) for the end of his rifle */
+static struct { u8 c0, c1, c2, b0, b1, b2, kx, ks; s8 at2; } kept[N_MEN];
 static int stale;
 
 void men_stale_host(void) {
@@ -148,7 +149,7 @@ void men_stale_host(void) {
 }
 
 void man_broken_host(int man, u8 c) {
-    if (kept[man].c0 == c || kept[man].c1 == c)
+    if (kept[man].c0 == c || kept[man].c1 == c || kept[man].c2 == c)
         kept[man].c0 = 0;
 }
 
@@ -157,9 +158,11 @@ static int clean(u8 c) {
     return c < OV_CHAR || ov_owner_host(c) & 0x80;
 }
 
-static void draw_man(int i, int *whole) {
+/* feet: the cell at his feet, if he may be kept. Returns the place of a third
+   cell from there, or 0 */
+static int draw_man(int i, int *whole, u16 feet, u8 *under2) {
     s16 x = g_x, y = g_y, ahead = (so_st[i] & MEN_LEFT) ? -2 : 2;
-    int st = so_st[i] & MEN_STATE;
+    int st = so_st[i] & MEN_STATE, at2 = 0;
     if (st == MEN_DEAD) {
         ov_dot();
         g_x = x + 2;
@@ -172,12 +175,18 @@ static void draw_man(int i, int *whole) {
             g_x = x - ahead;
             g_y = y;
         } else {
-            return;
+            return 0;
         }
     }
-    if ((g_x ^ x) & ~7)                 /* in the next cell: too much to remember */
+    if (*whole && ((g_x ^ x) & ~7)) {   /* in the next cell */
+        at2 = (g_x & 4 ? -1 : 1) - (((g_y ^ y) & ~7) ? 40 : 0);
+        *under2 = disp_peek((u16)(feet + at2));
+        if (!clean(*under2))
+            *whole = at2 = 0;
+    }
+    if (!ov_dot_host() && at2)
         *whole = 0;
-    ov_dot();
+    return at2;
 }
 
 void men_draw(void) {
@@ -190,7 +199,8 @@ void men_draw(void) {
     for (i = 0; i < so_n; i++) {
         int sx = (so_xl[i] | so_xh[i] << 8) - view_x, x, y, whole = 0;
         u16 feet = 0, head;
-        u8 under0 = 0, under1 = 0, c0, c1 = 0;
+        u8 under0 = 0, under1 = 0, under2 = 0, c0, c1 = 0, c2 = 0;
+        int at2;
         if (sx < 0 || sx >= 320)
             continue;
         g_x = (s16)(so_xl[i] | so_xh[i] << 8);
@@ -205,10 +215,15 @@ void men_draw(void) {
             under0 = disp_peek(feet);
             under1 = disp_peek(head);
             if (kept[i].c0 != 0 && kept[i].kx == so_xl[i] && kept[i].ks == so_st[i] && kept[i].b0 == under0 &&
-                (kept[i].c1 == 0 || kept[i].b1 == under1)) {
+                (kept[i].c1 == 0 || kept[i].b1 == under1) &&
+                (kept[i].c2 == 0 || kept[i].b2 == disp_peek((u16)(feet + kept[i].at2)))) {
                 if (kept[i].c1 != 0) {
                     disp_poke(head, kept[i].c1);
                     ov_use_host(kept[i].c1);
+                }
+                if (kept[i].c2 != 0) {
+                    disp_poke((u16)(feet + kept[i].at2), kept[i].c2);
+                    ov_use_host(kept[i].c2);
                 }
                 disp_poke(feet, kept[i].c0);
                 ov_use_host(kept[i].c0);
@@ -218,24 +233,30 @@ void men_draw(void) {
             whole = !clean(under0) ? 0 : (so_st[i] & MEN_STATE) == MEN_DEAD || (y & 7) >= 4 ? 1 :
                     !clean(under1) ? 0 : 2;
         }
-        draw_man(i, &whole);
+        at2 = draw_man(i, &whole, feet, &under2);
         if (!whole)
             continue;
         c0 = disp_peek(feet);
         if (whole == 2)
             c1 = disp_peek((u16)(feet - 40));
-        kept[i].c1 = c0 < OV_CHAR ? kept[i].c1 : 0;
+        if (at2)
+            c2 = disp_peek((u16)(feet + at2));
         if (c0 < OV_CHAR || (whole == 2 && c1 < OV_CHAR))
             continue;
         kept[i].c0 = c0;
         kept[i].c1 = c1;
+        kept[i].c2 = c2;
+        kept[i].at2 = (s8)at2;
         kept[i].b0 = under0;
         kept[i].b1 = under1;
+        kept[i].b2 = under2;
         kept[i].kx = so_xl[i];
         kept[i].ks = so_st[i];
         ov_own_host(c0, (u8)(0x80 | i));
         if (c1 != 0)
             ov_own_host(c1, (u8)(0x80 | i));
+        if (c2 != 0)
+            ov_own_host(c2, (u8)(0x80 | i));
     }
 }
 

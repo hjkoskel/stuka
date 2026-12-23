@@ -13,6 +13,7 @@
         .import __HICODE1_LOAD__, __HICODE1_RUN__, __HICODE1_SIZE__
         .import __FONT_LOAD__, __FONT_RUN__, __FONT_SIZE__
         .import __HICODE2_LOAD__, __HICODE2_RUN__, __HICODE2_SIZE__
+        .import __FLIGHT_START__, __FLIGHT_SIZE__
         .importzp ptr1, ptr2
 
 .segment "ONCE"
@@ -23,6 +24,7 @@
 pieces: PIECE __HICODE1_LOAD__, __HICODE1_RUN__, __HICODE1_SIZE__
         PIECE __FONT_LOAD__, __FONT_RUN__, __FONT_SIZE__
         PIECE __HICODE2_LOAD__, __HICODE2_RUN__, __HICODE2_SIZE__
+        PIECE $0400, __FLIGHT_START__, __FLIGHT_SIZE__  ; the menu's third part, from boot.s
 END     = * - pieces
 
 .proc himem_copy

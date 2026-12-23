@@ -649,11 +649,12 @@ ROM is off. The KERNAL is off in flight and banked in for disk access
 | Address | Size | Contents |
 |---|---|---|
 | `$0002–$00FF` | – | cc65 zero page (about 26 B), asm pointers and scratch |
-| `$0100–$01FF` | 256 B | 6502 stack |
+| `$0100–$01B7` | 184 B | Flight arrays (segment PAGE1, §39), 4 B free |
+| `$01B8–$01FF` | 72 B | 6502 stack: 27 B used in flight |
 | `$0200–$03FF` | 512 B | KERNAL work area. In flight: row states, vehicle arrays, dust (segment PAGE2, full). Saved and cleared around disk loads (practice 7) |
-| `$0400–$07FF` | 1 KB | Flight BSS (pool arrays): segment LOWBSS, 32 B free |
+| `$0400–$07FF` | 1 KB | Flight BSS (pool arrays): segment LOWBSS, full |
 | `$0801–$9CFF` | 37 KB | Program: code, RODATA, BSS (§32) |
-| `$9D00–$9FBF` | 704 B | In flight: the soldiers' arrays (segment FLIGHT). Between missions: the menu's third part, cc65's library (§32) |
+| `$9D00–$9FBF` | 704 B | In flight: the soldiers' and the fires' arrays (segment FLIGHT). Between missions: the menu's third part, cc65's library (§32) |
 | `$9FC0–$9FFF` | 64 B | C stack (17 B used; `--static-locals`), only for the menu |
 | `$A000–$BFFF` | 8 KB | **Mission file** (§7.2), loaded per mission. Between missions: the menu, a file of its own, with the code that starts a mission (§26) |
 | `$C000–$C3FF` | 1 KB | Screen A (+ sprite pointers) |
@@ -2135,10 +2136,11 @@ was not a theory: two flight routines took a parameter from the C stack and
 called `popax`, which is not there in flight now. They get it in registers.
 
 **The boot program** loads `menu3`, too, before the game starts. So the game's
-load images must end below `$9D00`, which is the limit in the first row.
+load images had to end below `$9D00`, which is the limit in the first row. (Since
+§39 `menu3` comes first and waits at `$0400`; the limit is `$A000` again.)
 
 **What is left, if it gets tight again:** packing the load images (3.1 KB, about a
-quarter less), and the 6502 stack's lower half.
+quarter less), and the 6502 stack's lower half (done in §39).
 
 ---
 
@@ -2343,3 +2345,62 @@ and now.
 
 A mission can be 1 152 characters wide at most (`mkmission.py` checks it; the widest is 4-02
 with 1 125). Memory: 395 B free for code, 740 B for code and variables. HICODE1 is full.
+
+---
+
+## 39. More soldiers, more memory (done)
+
+`m5men` was the scene that was too much for the C64. As in §38, pictures, rules and the
+delay between stick and picture were not to change.
+
+**Speed**
+
+- **Soldiers keep their pictures** (`men.s`, `units_host.c`). A soldier that has not moved
+  was drawn anew if his rifle, his other leg or his body reached into the next character. He
+  now remembers that third character, too: 1 502 of the 2 009 soldiers shown in `m5men` take
+  their old picture, not 727. 48 x 3 bytes (PAGE1).
+- **Rounds** (`proj.s`): own loops for ours and for theirs, and the sign of a step is worked
+  out once per round.
+- **Ground** (`ground.s`, `flight.s`): `_map_top` has the number of empty rows at the top of
+  the terrain's band for each 256 px, made from `lead` (§38). A point above them hits nothing,
+  without a look at the map. The aircraft's six points are asked together: if its lowest place is
+  above all that, none is tried.
+- **Characters for soldiers and rounds** (`overlay.s`), **division** (`math.s`: 8 steps, not
+  16, if the first 8 bits are 0) and **sound** (`sfx.s`: values are copied once, not in every
+  interrupt until the next ones come).
+
+| `make profile`, 25 scenes | §38 | Now |
+|---|---|---|
+| Lost frames | 101 | 51 |
+| Pictures left out | 176 | 123 |
+| Pictures not on the screen for exactly 2 frames, of 8 400 | 482 | 414 |
+| Late ticks | 1 313 | 972 |
+| From the stick to the picture, average | 28.2 ms | 27.5 ms |
+| `m5men`: cycles per tick, of 39 312 | 42 584 | 39 929 |
+| `m5men`: lost frames; stick to picture | 81; 41.6 ms | 43; 38.4 ms |
+| `m7hits`: cycles per tick; late ticks | 36 899; 276 | 32 944; 39 |
+
+No scene costs over 50 cycles more than before. In `m5own` the average from the stick to the
+picture is 37.1 ms, not 34.5; it leaves out 2 pictures instead of 6. `m5men` is still a little
+too much where most soldiers are in view.
+
+**Memory**
+
+| Free | §38 | Now |
+|---|---|---|
+| Behind the load images | 395 B | 1 099 B |
+| Code and variables together | 740 B | 855 B |
+| The start-up file | 564 B | 284 B |
+
+- **The boot program** loads `menu3` first and puts it at `$0400`; `himem.s` moves it to `$9D00`
+  after the load images there have been copied. So those may end at `$A000`, not at `$9D00`.
+- **PAGE1**: the lower part of the 6502 stack's page, `$0100-$01B7`. In flight the stack is
+  27 bytes deep at most, interrupts included (five recordings).
+- **Into the start-up file**: what only the start of a mission needs (`unit_hp`, `unit_speed`,
+  `unit_kind`, `aa_mount` and five small routines).
+- **The holes** are full: arrays in LOWBSS and FLIGHT, a routine each in GAP and HICODE2.
+
+Checked: 44 recordings the same as the C reference, and the reference the same as before in
+every picture of them; 562 whole pictures against the version of §37: the same two differ
+as in §38. `check-view` on all 14 missions: grey dots in 2 of 3 122 pictures. The disk tests with
+the new order of loading, on the 1541, the 1541-II and the 1571.

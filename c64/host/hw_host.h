@@ -26,6 +26,7 @@ int ov_before_host(void);                    /* number of the picture on the scr
 void pic_broken_host(int p);
 void pic_renumber_host(void);
 void ov_use_host(u8 c);
+int ov_dot_host(void);                  /* ov_dot(); 0: nothing drawn */
 void ov_own_host(u8 c, u8 owner);
 u8 ov_owner_host(u8 c);
 void man_broken_host(int man, u8 c);

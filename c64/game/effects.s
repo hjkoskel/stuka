@@ -41,6 +41,12 @@ big:    .res 1
 slot:   .res 1
 sx:     .res 2
 
+.segment "FLIGHT"               ; they count when fr_life is not 0
+_fr_xl: .res FIRES
+_fr_xh: .res FIRES
+_fr_yl: .res FIRES
+_fr_yh: .res FIRES
+
 .segment "BSS"
 _bo_xl: .res BOOMS
 _bo_xh: .res BOOMS
@@ -48,10 +54,6 @@ _bo_yl: .res BOOMS
 _bo_yh: .res BOOMS
 _bo_age: .res BOOMS             ; 0: free
 _bo_big: .res BOOMS             ; 0 or 1
-_fr_xl: .res FIRES
-_fr_xh: .res FIRES
-_fr_yl: .res FIRES
-_fr_yh: .res FIRES
 _fr_life: .res FIRES
 _fx_busy: .res 1
 _fx_burning: .res 1

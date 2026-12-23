@@ -65,6 +65,7 @@ msg_hi: .byte >s_ric, >s_hit, >s_kill
 
 .segment "CODE"
 
+.segment "START"
 .proc _weapons_start
         lda #0
         ldx #N-1
@@ -74,6 +75,7 @@ msg_hi: .byte >s_ric, >s_hit, >s_kill
         sta fifth
         rts
 .endproc
+.segment "CODE"
 
 ; void weapons_tick(void)
 .proc _weapons_tick
@@ -450,12 +452,14 @@ count:  ldy pi
 out:    rts
 .endproc
 
+.segment "START"
 .proc _blast_start
         lda #0
         sta bq_n
         sta bq_wait
         rts
 .endproc
+.segment "CODE"
 
 ; void __fastcall__ blast_later(u8 radius), at g_x, g_y; damage 6 * radius
 .proc _blast_later

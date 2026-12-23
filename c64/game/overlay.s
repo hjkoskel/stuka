@@ -10,7 +10,7 @@
         .export _ov_col, ov_puff
         .export ov_alloc, ov_stamp, ov_own
         .exportzp _ov_role, ov_now, ov_before, ox, oy, backhi, mark
-        .import so_c0, so_c1
+        .import so_c0, so_c1, so_c2
         .import pi_at, pi_new
         .importzp NPICS
         .import back, s40lo, s40hi, rowst
@@ -61,6 +61,7 @@ level:  .byte SMOKE, SMOKE, SMOKE+1, SMOKE+1, SMOKE+2, SMOKE+3
 .segment "CODE"
 
 ; void ov_start(void): all are free
+.segment "START"
 .proc _ov_start
         ldx #OVN-1
         lda #0
@@ -73,6 +74,8 @@ level:  .byte SMOKE, SMOKE, SMOKE+1, SMOKE+1, SMOKE+2, SMOKE+3
         sta ov_now
         rts
 .endproc
+
+.segment "CODE"
 
 .proc _ov_begin
         lda _view_x
@@ -156,9 +159,11 @@ level:  .byte SMOKE, SMOKE, SMOKE+1, SMOKE+1, SMOKE+2, SMOKE+3
 @take:  lda ov_now
         sta ov_stamp,x
         stx last
-        sty @y+1
-        ldy ov_own,x            ; a picture that nobody showed breaks up
-        beq @y
+        lda ov_own,x
+        bne @owned
+        rts                     ; the carry is clear
+@owned: sty @y+1
+        tay                     ; a picture that nobody showed breaks up
         bmi @man
         lda #$FF
         sta pi_at-1,y
@@ -173,6 +178,8 @@ level:  .byte SMOKE, SMOKE, SMOKE+1, SMOKE+1, SMOKE+2, SMOKE+3
         cmp so_c0-128,y
         beq :+
         cmp so_c1-128,y
+        beq :+
+        cmp so_c2-128,y
         bne @gone
 :       lda #0
         sta so_c0-128,y
@@ -291,18 +298,19 @@ dout:   sec                     ; nothing drawn
         sta (gl),y
         .endrepeat
         beq @done
-@copy:  ldy #0
-        sty gsrc+1
-        asl a
-        rol gsrc+1
-        asl a
-        rol gsrc+1
-        asl a
-        rol gsrc+1
-        sta gsrc
-        lda gsrc+1
+@copy:  tay                     ; its address: CHR + 8 * A
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        lsr a
         ora #>CHR
         sta gsrc+1
+        tya
+        asl a
+        asl a
+        asl a
+        sta gsrc
         ldy #7
         .repeat 7
         lda (gsrc),y

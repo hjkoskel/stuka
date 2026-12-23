@@ -16,6 +16,7 @@
         .export _fl_vx, _fl_vy, _fl_ud, _fl_brakes, _fl_mass, _fl_thrust_k
         .export _fl_throttle, _fl_fuel, _fl_extra, _fl_power, _fl_turn, _fl_g
         .export _fl_blackout, _fl_ground, _fl_stalled, _fl_roll
+        .import _map_top
         .import _rate_limit, _world_w, _band_y, _ground_y, _ground_type, _ground_slope
         .import divide, _div_frac
         .import _contact_x, _contact_y
@@ -100,7 +101,6 @@ wheel:  .res 1                  ; the brake
 events: .res 1
 rate:   .res 2
 delta:  .res 2
-grav:   .res 2
 
 .segment "CODE"
 
@@ -407,7 +407,56 @@ grav:   .res 2
 .endproc
 
 ; void flight_contacts(void)
+REACH   = 10                    ; of the points (tools/gentables.py)
 .proc _flight_contacts
+        lda _fl_y               ; its lowest place, from the band's top
+        clc
+        adc #REACH
+        tay
+        lda _fl_y+1
+        adc #0
+        tax
+        tya
+        sec
+        sbc _band_y
+        tay
+        txa
+        sbc _band_y+1
+        bmi @clear
+        bne @points
+        tya
+        lsr a
+        lsr a
+        lsr a
+        sta d
+        lda _fl_x               ; above all that is near? (ground.s)
+        sec
+        sbc #REACH
+        lda _fl_x+1
+        sbc #0
+        jsr @above
+        bcs @points
+        lda _fl_x
+        adc #REACH
+        lda _fl_x+1
+        adc #0
+        jsr @above
+        bcs @points
+@clear: lda #0
+        ldx #6                  ; six points and _c_other
+:       sta _c_wheel,x
+        dex
+        bpl :-
+        rts
+
+@above: tax                     ; carry clear: yes, in these 256 px
+        cpx _world_w+1
+        bcs :+
+        lda d
+        cmp _map_top,x
+:       rts
+
+@points:
         lda _fl_ang             ; the heading: 32 steps, rounded
         clc
         lda _fl_ang+1
@@ -421,17 +470,10 @@ grav:   .res 2
         clc
         adc #1
         and #$1F
-:       sta head
-        ldx #0
-@point: txa
-        pha
-        asl a                   ; point * 32 + heading
-        asl a
-        asl a
-        asl a
-        asl a
-        ora head
-        tax
+:       sta head                ; point * 32 + heading
+        lda #0
+        sta t                   ; the point
+@point: ldx head
         ldy #0
         lda _contact_x,x
         bpl :+
@@ -459,12 +501,14 @@ grav:   .res 2
         adc _fl_y+1
         sta _g_y+1
         jsr _ground_hit_at
-        tay
-        pla
-        tax
-        tya
+        ldx t
         sta _c_wheel,x
+        lda head
+        clc
+        adc #32
+        sta head
         inx
+        stx t
         cpx #6
         bne @point
         lda _c_nose

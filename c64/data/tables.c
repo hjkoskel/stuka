@@ -173,10 +173,16 @@ const u8 bomb_radius[5] = {
 const u16 bomb_damage[5] = {
     90u, 240u, 420u, 720u, 90u
 };
+#ifdef __CC65__
+#pragma rodata-name (push, "START")
+#endif
 const u16 unit_hp[30] = {
     320u, 200u, 120u, 420u, 160u, 110u, 200u, 300u, 120u, 200u, 40u, 40u, 160u, 70u, 60u, 60u,
     30u, 60u, 90u, 40u, 380u, 140u, 520u, 180u, 70u, 150u, 30u, 200u, 180u, 60u
 };
+#ifdef __CC65__
+#pragma rodata-name (pop)
+#endif
 const u8 unit_front[30] = {
     1, 0, 0, 6, 0, 2, 5, 7, 4, 5, 0, 0, 1, 0, 0, 0,
     0, 1, 1, 0, 1, 0, 1, 2, 0, 2, 0, 5, 6, 2
@@ -201,14 +207,26 @@ const u8 unit_second[30] = {
     0, 0, 30, 0, 22, 0, 10, 10, 6, 12, 0, 18, 0, 0, 26, 20,
     0, 0, 0, 12, 0, 0, 8, 0, 0, 16, 0, 10, 8, 6
 };
+#ifdef __CC65__
+#pragma rodata-name (push, "START")
+#endif
 const u8 unit_speed[30] = {
     0, 0, 0, 0, 0, 120, 144, 96, 180, 132, 216, 192, 180, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 54, 0, 84, 132, 120, 0
 };
+#ifdef __CC65__
+#pragma rodata-name (pop)
+#endif
+#ifdef __CC65__
+#pragma rodata-name (push, "START")
+#endif
 const u8 unit_kind[30] = {
     0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 5, 5, 18, 2, 2, 2,
     0, 0, 0, 0, 0, 0, 0, 0, 25, 0, 9, 1, 1, 0
 };
+#ifdef __CC65__
+#pragma rodata-name (pop)
+#endif
 const u16 aa_range[3] = {
     158u, 294u, 735u
 };
@@ -236,9 +254,15 @@ const u8 aa_spread[3] = {
 const u8 aa_traverse[3] = {
     24, 12, 5
 };
+#ifdef __CC65__
+#pragma rodata-name (push, "START")
+#endif
 const u8 aa_mount[3] = {
     4, 4, 5
 };
+#ifdef __CC65__
+#pragma rodata-name (pop)
+#endif
 const u8 aa_barrel[3] = {
     2, 3, 4
 };

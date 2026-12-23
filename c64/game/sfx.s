@@ -129,6 +129,8 @@ sfx_frame:
         sta run,x
         dex
         bpl @copy
+        inx                     ; once is enough
+        stx _snd_new
 
 @voices:
         ldx #1

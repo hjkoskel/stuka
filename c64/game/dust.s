@@ -36,6 +36,7 @@ up:     .byte 0, 0, 2, 1, 4, 2, 6, 7
 
 .segment "CODE"
 
+.segment "START"
 .proc _dust_start
         lda #0
         ldx #N-1
@@ -47,6 +48,8 @@ up:     .byte 0, 0, 2, 1, 4, 2, 6, 7
         sta pf_nxt
         rts
 .endproc
+
+.segment "CODE"
 
 ; void __fastcall__ puff_new(u8 ticks): up to 31, at g_x, g_y
 .proc _puff_new

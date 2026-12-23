@@ -38,6 +38,6 @@ STACK   = $A000                 ; the C stack grows down from here
         lda #>STACK
         sta sp+1
         jsr himem_copy          ; from where the variables are, later
-        lda #>__FLIGHT_START__  ; boot.s may have loaded the menu's third part
+        lda #>__FLIGHT_START__  ; the menu's third part is there
         jsr clear_to
         jmp _main

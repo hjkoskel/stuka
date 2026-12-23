@@ -8,7 +8,7 @@
 
         .setcpu "6502"
         .macpack longbranch
-        .export _ground_y, _ground_type, _ground_hit_at, _map_lo, _map_hi
+        .export _ground_y, _ground_type, _ground_hit_at, _map_lo, _map_hi, _map_top
         .exportzp _g_x, _g_y
         .import _world_w, _band_y, _band_rows, _at_map, _at_chars, _at_flags
         .import _at_height_lo, _at_height_hi, _at_row_lo, _at_row_hi
@@ -23,6 +23,10 @@ xlow:   .res 1
 cell:   .res 1                  ; the character there
 _map_lo: .res 36                ; the place in the map for each 256 px
 _map_hi: .res 36
+
+.segment "PAGE1"
+_map_top: .res 36               ; rows at the band's top that are empty in all these
+                                ; 256 px (view.s, _view_tables)
 
 .segment "LOWCODE"              ; fills the hole before the squares
 
@@ -105,7 +109,7 @@ _map_hi: .res 36
         rts
 .endproc
 
-; u8 ground_hit_at(void): what is at (g_x, g_y)?
+; u8 ground_hit_at(void): what is at (g_x, g_y)? The flags are A's
 .proc _ground_hit_at
         lda _g_y
         sec
@@ -114,23 +118,49 @@ _map_hi: .res 36
         lda _g_y+1
         sbc _band_y+1
         sta _g_y+1
-        bpl @band
-@air:   lda #0                  ; above everything
-        tax
+        bmi @air                ; above everything
+        bne @any
+        lda _g_y
+        lsr a
+        lsr a
+        lsr a
+        ldx _g_x+1
+        cpx _world_w+1
+        bcs @any
+        cmp _map_top,x          ; above all that is near
+        bcc @air
+        cmp _band_rows
+        bcs @any
+        sta cell
+        lda _map_lo,x           ; as in column
+        sta ptr
+        lda _map_hi,x
+        sta ptr+1
+        lda _g_x
+        sta xlow
+        lsr a
+        lsr a
+        lsr a
+        tay
+        lda (ptr),y
+        tay
+        ldx cell
+        bpl @cell               ; always
+@air:   lda #0
         rts
-@band:  lda _g_x
+@any:   lda _g_x
         ldx _g_x+1
         jsr column
         lda _g_y+1
         bne @ground
-        lda _g_y                ; plain sky? That is the rule
+        lda _g_y
         lsr a
         lsr a
         lsr a
         cmp _band_rows
         bcs @deep
         tax
-        lda _at_row_lo,x
+@cell:  lda _at_row_lo,x        ; plain sky? That is the rule
         sta ptr
         lda _at_row_hi,x
         sta ptr+1
@@ -149,10 +179,8 @@ _map_hi: .res 36
         cmp #3                  ; SURF_WATER
         beq @water
         lda #1
-        ldx #0
         rts
 @water: lda #2
-        ldx #0
         rts
 
 @above: jsr flags               ; trees and structures: the pixels shown
@@ -186,9 +214,8 @@ _map_hi: .res 36
         tax
         lda (ptr),y
         and @mask,x
-        jeq @air
+        beq @out
         lda #1
-        ldx #0
-        rts
+@out:   rts
 @mask:  .byte $C0, $30, $0C, $03
 .endproc
