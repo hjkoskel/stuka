@@ -1,0 +1,10 @@
+# M4: over the truck column of mission 1-02, nine trucks and tanks in view
+! 1 fl_x 3000
+! 1 fl_y 780
+! 1 fl_spd8 16000
+! 1 fl_speed 2000
+! 1 fl_vx 610
+! 1 fl_throttle 256
+! 1 fl_ground 0
+! 1 cam_x 2900
+! 1 cam_y 700

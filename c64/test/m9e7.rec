@@ -1,0 +1,17 @@
+# M9 and later: a second kind of guns on the panel. The aircraft (Makefile)
+# flies level, fires, drops a bomb with SPACE, and fires until the second guns,
+# which have few rounds left then, are empty
+# "!" lines set variables
+# tick bits presses keys
+! 1 fl_ground 0
+! 1 fl_x 1500
+! 1 fl_y 500
+! 1 fl_spd8 45000
+! 1 fl_ang 700
+! 1 fl_throttle 256
+! 1 opt_aa 0
+! 100 ar_rounds+1 30
+2 10 1 00
+50 00 0 04
+54 00 0 00
+70 10 1 00

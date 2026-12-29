@@ -1,0 +1,13 @@
+# M2: take off, climb, dive with brakes, automatic pull-out, a hard pull
+# into a blackout, a roll, inverted flight
+# tick bits presses keys
+2 00 0 01
+45 02 0 00
+51 00 0 00
+560 01 0 00
+587 00 0 08
+588 00 0 00
+730 02 0 00
+800 08 0 00
+802 00 0 00
+900 00 0 00

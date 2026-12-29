@@ -392,6 +392,57 @@ you destroyed stays destroyed, the score is kept and the mission clock
 runs on, but each lost aircraft costs 150 points; the debriefing counts
 them. R starts the mission again from the beginning instead.
 
+## Commodore 64
+
+`c64/stuka64.d64` is **Stuka64**, a version for the **PAL Commodore 64**: the
+whole campaign with its 13 missions and the target range, all 13 aircraft
+and the fighters, with sound and the title music on the SID. Start it in an
+emulator, for example [VICE](https://vice-emu.sourceforge.io/):
+
+    x64sc -pal c64/stuka64.d64
+
+or on a C64 with a joystick in port 2 and a 1541, 1541-II, 1570 or 1571:
+
+    LOAD"*",8
+    RUN
+
+The picture comes after about 15 seconds and the menu after about 50, thanks
+to a fast loader. Other drives work too, with the KERNAL's slower loading. NTSC
+machines get a message: the game is timed for PAL. It has been tested in VICE,
+not yet on real hardware.
+
+| Control | |
+|---|---|
+| Joystick down, up | Pull up, push |
+| Joystick left, right | Roll over, or turn |
+| Fire | Guns |
+| Fire twice quickly, or SPACE | Drop a bomb |
+| C= | Dive brakes; on the ground, push for the wheel brakes |
+| + and - | Throttle |
+| 1 | Aiming aid |
+| RUN/STOP | Pause; then Q gives up the mission |
+
+The menus also take the cursor keys and RETURN. HOW TO FLY in the menu
+explains take-off, dive and landing. Options, progress and high scores are
+saved on the disk, so it must not be write-protected.
+
+What is simpler than here: 25 instead of 30 steps per second, 304x160 pixels
+in 16 colours, everything that moves is drawn at 60 % of its size, and there
+are no replays. The rules, missions, aircraft data and the danger of the
+defences follow this version and are checked against its code.
+
+To build it, install cc65 2.18, VICE (for `c1541` and the tests), Python 3
+with NumPy and Pillow, and what this version needs:
+
+    cd c64
+    make d64        # build/stuka64.d64
+    make run        # in VICE
+    make test       # the C64 code's references on the PC, and the balance
+    make vice-test  # the 6502 code against the references, in VICE
+    make release    # all disk tests, then stuka64.d64
+
+`C64PORTPLAN.md` describes the design and what was built.
+
 ## Credits and licence
 
 Stuka was designed by Henri Koskela, inspired by Triplane Turmoil

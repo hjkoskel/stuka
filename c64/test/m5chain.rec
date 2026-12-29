@@ -1,0 +1,26 @@
+# M5: a bomb between two fuel tanks: a chain of explosions; a gun is
+# lost while its crew lives
+! 1 pl_dead 0
+! 1 pl_airframe 100
+! 1 fl_fuel 30000
+! 1 fl_x 4700
+! 1 fl_y 800
+! 1 fl_ang 62000
+! 1 fl_spd8 12800
+! 1 fl_speed 1600
+! 1 fl_throttle 256
+! 1 fl_ground 0
+! 1 fl_ud 0
+! 1 fl_stalled 0
+! 1 pl_autopull 0
+! 1 cam_x 4600
+! 1 cam_y 700
+! 1 opt_aa 0
+! 1 un_hp+3 1
+! 1 un_hp+2 1
+14 00 0 04
+16 00 0 00
+22 00 0 04
+24 00 0 00
+! 60 un_hp+12 0
+! 60 un_flags+12 2

@@ -1,0 +1,16 @@
+# M9 and later: the moving waves. Low along the river of 3-02, over its boats:
+# guns into the water, two bombs, and the aircraft follows them into it
+# "!" lines set variables
+# tick bits presses keys
+! 1 fl_ground 0
+! 1 fl_x 2700
+! 1 fl_y 900
+! 1 fl_spd8 32000
+! 1 fl_throttle 256
+! 1 opt_aa 0
+20 10 1 00
+50 00 0 04
+54 00 0 00
+70 00 0 04
+74 00 0 00
+90 01 0 00

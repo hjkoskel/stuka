@@ -1,0 +1,18 @@
+# M4, on the range: begins in the air over the river, flies low over the
+# tank column and the train, strafes, drops two SC 50 and the SC 500
+! 1 fl_x 3700
+! 1 fl_y 780
+! 1 fl_spd8 16000
+! 1 fl_speed 2000
+! 1 fl_vx 610
+! 1 fl_throttle 256
+! 1 fl_ground 0
+! 1 cam_x 3600
+! 1 cam_y 700
+120 01 0 00
+126 10 1 00
+160 02 0 00
+166 00 0 04
+168 00 0 00
+230 00 0 04
+232 00 0 00

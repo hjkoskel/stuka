@@ -1,0 +1,6 @@
+# Texts of the PC missions that name its keys or marks: mission | old | new
+0-01 | FULL THROTTLE (A), THEN PULL UP (UP) AT 160 KM/H | FULL THROTTLE (+), THEN PULL BACK AT 160 KM/H
+0-01 | RED MARKS | RED ON THE MAP
+0-01 | DIVE BRAKES (B), THEN | DIVE BRAKES (C=), THEN
+0-01 | BOMB (CTRL) AT 800 M | BOMB (TAP FIRE TWICE) AT 800 M
+range | dive brakes out (B) | dive brakes out (C=)

@@ -1,0 +1,43 @@
+# The Stuka-Lied for the SID (tools/mktunes.py), written down from the
+# recording in ../data/music/stukalied.mod: bar by bar, the melody in eighths
+# ("." goes on, "-" is a rest) and two chords.
+#
+# verse
+D3 . E3 F3 G3 . A#3 .           | Dm Gm
+D4 . . . A3 . . .               | Dm A
+D3 . E3 F3 G3 . A#3 .           | Dm Gm
+A3 . . . . . A3 .               | A A
+A#3 . . . D4 . C4 A#3           | Gm Gm
+A3 . . . G3 . . .               | Dm Gm
+G#3 . . . B3 . D4 .             | E E
+A3 . . . . . - .                | A A
+D3 . E3 F3 G3 . A#3 .           | Dm Gm
+D4 . . . A3 . . .               | Dm A
+D3 . E3 F3 G3 . A#3 .           | Dm Gm
+A3 . . . . . A3 .               | A A
+D4 . . . A#3 . A3 G3            | Gm Gm
+C4 . . . F3 . E3 F3             | C F
+A3 . G#3 A3 G3 F3 E3 F3         | Dm G
+G3 . . . A3 G#3 G3 .            | C C
+# refrain
+F3 . C3 F3 G3 . . .             | F C
+A3 . F3 A3 C4 . . A#3           | F C
+A3 . F3 A3 G3 . F3 .            | F C
+F3 . . . F3 . C3 .              | F F
+F3 . C3 F3 G3 . . .             | F C
+A3 . F3 A3 C4 . . .             | F C
+G3 . C4 G3 F3 . E3 .            | C G
+E3 . . . G#3 G3 C3 .            | C C
+C3 . D3 E3 F3 . C3 F3           | C F
+G3 . C4 . A3 . F3 G3            | C F
+F#3 D3 G3 A3 A#3 . D4 .         | D Gm
+E3 . G3 . G3 . C4 .             | C C
+F3 . F3 . A#3 . C4 .            | F A#
+D4 . . C4 A#3 G3 . A3           | A# Gm
+G3 . A3 A#3 C4 . A3 G3          | Gm F
+F3 . F3 A3 G3 . C4 .            | C C
+F3 . . . A3 . F3 .              | F F
+# back to the verse
+G3 . . F3 E3 C#3 D3 .           | C A
+D3 . . . D3 . E3 .              | Dm Dm
+F3 . . . G3 . G#3 A3            | F A
